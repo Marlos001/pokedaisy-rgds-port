@@ -516,6 +516,7 @@ static const struct pd_rt_profile RT_UNBOUND = {
     .species_max = 1294, .stats = 0x099E0C9C, .stats_stride = 28, .stats_type = 6, .stats_gender = 0x10,
     .item_inline = 1, .items = 0x08876200, .item_stride = 44, .item_len = 14, .item_max = 800, .item_key = 14,
     .item_desc = 20, .move_inline = 1, .moves = 0x08A40A10, .move_stride = 13, .move_len = 13, .move_max = 893,
+    .battle = 0x08A769AF, .battle_stride = 12, .bits_off = -1, .power_off = 1, .type_off = 2,
     .type_set = TY_CFRU, .map_ptrs = 0x083F1CAC, .map_ptr_first = 0x58, .map_ptr_count = 109,
 };
 
@@ -1346,6 +1347,25 @@ bool pd_hack_apply(struct pd_game* g, const char* sha1, const struct pd_config* 
     static struct pd_config liveCfg;
     liveCfg = *base;
     if (h->ram) apply_ram(&liveCfg, h->ram);
+    if (h->rt == &RT_UNBOUND) {
+        liveCfg.monIconTable = 0x09A217FC;
+        liveCfg.monIconStride = 4;
+        liveCfg.monIconRecord = true;
+        liveCfg.readFireRedMapPointers = true;
+        liveCfg.abilityNameStride = 17;
+        liveCfg.frontPicCount = RT_UNBOUND.species_max;
+        liveCfg.regionName = "BORRIUS";
+        liveCfg.regionalOrder = 0x09A3F398;
+        liveCfg.regionalCount = 498;
+        liveCfg.regionalOrderIsSpecies = true;
+        liveCfg.frontPics = 0x09A1D5B4;
+        liveCfg.palettes = 0x09A32BDC;
+        liveCfg.dexEntries = 0x09A357CC;
+        liveCfg.dexEntryStride = 0x24;
+        liveCfg.speciesInfo = 0x099E0C9C;
+        liveCfg.speciesToNational = 0x09A41FEC;
+        liveCfg.abilityNames = 0x08A36398;
+    }
     // These two builds share a RAM map and move their icon tables.
     if (!strcmp(sha1, "06e79d12afa578db97c23c1f7ba771fe2f8fe905"))
         icons(&liveCfg, 0x087FCBC0, 0x087FF798, 0x08800100, 0, 0);

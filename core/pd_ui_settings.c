@@ -58,7 +58,7 @@ void ui_settings_tab(struct pd_ui* ui, struct pd_canvas* c, const struct pd_game
     int right = x + w - f - 6;
     // The TRAINER CARD opens from here (the list below is full): a grey chip at
     // the title window's right, white while pressed, like the tab bar's.
-    if (g->cfg && g->cfg->cardStyle && g->rom) {
+    if ((g->cfg && g->cfg->cardStyle && g->rom) || (g->rt && s->valid)) {
         const char* label = "TRAINER CARD";
         int bw = pd_text_width(label) + 12, bh = TITLE_H - 6;
         int bx = x + w - f - 2 - bw, by = CONTENT_Y + 3;

@@ -118,13 +118,22 @@ static const struct pd_config LEAFGREEN_REV0_RAM_ONLY = {
     .probeName = "BROCK",
 };
 
-static const struct pd_config LEAFGREEN_REV1_RAM_ONLY = {
+static const struct pd_config LEAFGREEN_REV1 = {
     FIRERED_RAM,
     FIRERED_REV1_FOES,
     FIRERED_CARD,
     .monIconTable = 0x083D364C,
     .monIconPaletteIndices = 0x083D3D2C,
     .monIconPaletteTable = 0x083D3EE4,
+    .dexEntries = 0x0844E2E0,
+    .dexEntryStride = 0x24,
+    .speciesInfo = 0x082547D0,
+    .speciesToNational = 0x0825203A,
+    .abilityNames = 0x0824FC8C,
+    .frontPics = 0x082350F8,
+    .palettes = 0x08237358,
+    .regionalCount = 151,
+    .regionName = "KANTO",
     .trainers = 0x0823EB14,
     .learnsets = 0x0825D804,
     .wildHeaders = 0x083C9B64,
@@ -329,7 +338,7 @@ void pd_game_detect(struct pd_game* g, const uint8_t* header, size_t romSize) {
         // The Italian carts are the rev 0 release. Rev 1 tables are English only.
         bool rev1 = g->revision == 1 && g->code[3] == 'E';
         const struct pd_config* base = g->code[2] == 'R' ? (rev1 ? &FIRERED_REV1 : &FIRERED_REV0_RAM_ONLY)
-                                                         : (rev1 ? &LEAFGREEN_REV1_RAM_ONLY : &LEAFGREEN_REV0_RAM_ONLY);
+                                                         : (rev1 ? &LEAFGREEN_REV1 : &LEAFGREEN_REV0_RAM_ONLY);
         g->cfg = apply_locale(base, g->code);
     } else if (hoenn_code(g->code)) {
         g->kind = PD_GAME_EMERALD;

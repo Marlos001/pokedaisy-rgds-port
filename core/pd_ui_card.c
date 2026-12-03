@@ -3,7 +3,10 @@
 // second like the game's, and a tap flips it over the way the game does -
 // squashed shut top and bottom, opened on the other side. It opens from
 // SETTINGS (the app keeps it off the tab bar too); BACK goes back there.
+#include <stdio.h>
 #include <string.h>
+
+#include "pd_icon.h"
 
 #include "pd_card.h"
 #include "pd_font.h"
@@ -47,9 +50,36 @@ static const struct render* rendered(const struct pd_game* g, const struct pd_ca
     return &cache;
 }
 
+// Hacks with a different card format can still show the live party and map.
+static void hack_card(struct pd_canvas* c, const struct pd_game* g, const struct pd_snapshot* s) {
+    int x = MARGIN, y = CONTENT_Y, w = c->w - 2 * MARGIN;
+    int f = pd_title_box(c, x, y, w, 26, PD_TITLE_FILL);
+    pd_text_fit(c, x + f + 5, pd_text_y(y, 26), w - 2 * f - 10, g->title, PD_TITLE_TEXT, PD_TITLE_SHADOW);
+    y += 30;
+    const char* place = pd_mapsec_name(g, s->mapsec);
+    if (*place) {
+        ui_row(c, x, y, w, "PLACE", place, false);
+        y += ROW_H;
+    }
+    char value[24];
+    if (s->money >= 0) {
+        snprintf(value, sizeof(value), "%ld", s->money);
+        ui_row(c, x, y, w, "MONEY", value, false);
+        y += ROW_H;
+    }
+    snprintf(value, sizeof(value), "%d / %d", s->partyCount, PD_PARTY_SIZE);
+    ui_row(c, x, y, w, "PARTY", value, false);
+    for (int i = 0; i < s->partyCount && i < PD_PARTY_SIZE; i++)
+        pd_draw_mon_icon(c, g, s->party[i].species, x + 6 + i * 48, y + ROW_H + 4, false);
+}
+
 void ui_card_tab(struct pd_ui* ui, struct pd_canvas* c, const struct pd_game* g, const struct pd_snapshot* s) {
     struct pd_card_info info;
     if (!pd_card_info(g, s, &info)) {
+        if (g->rt && s->valid) {
+            hack_card(c, g, s);
+            return;
+        }
         ui_notice(c, "NO TRAINER CARD", "The card shows once a save is loaded,", "in FireRed, LeafGreen and Emerald.");
         return;
     }

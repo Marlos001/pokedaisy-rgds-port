@@ -406,17 +406,25 @@ static void move_grid(struct pd_ui* ui, struct pd_canvas* c, const struct mon_vi
         int ty = my + 6;
         pd_text_fit(c, ix, ty, iw, pd_move_name(move, buf, sizeof(buf)), 0x404040, 0xC0C088);
         ty += LINE;
-        const char* type = pd_type_name(pd_move_type(move));
+        int moveType = pd_move_type(move);
+        int power = pd_move_power(move);
+        const char* type = pd_type_name(moveType);
         int tw = pd_text_width(type) + 6;
         pd_round_rect(c, ix, ty + 1, tw, 14, 2, frame);
         pd_text(c, ix + 3, ty, type, 0xFFFFFF, PD_NO_SHADOW);
+        // Power 1 is a sentinel for special damage formulas in these tables.
+        // Struggle deals typeless damage despite its Normal entry.
+        if (power > 1 && move != 165 && moveType != PD_TYPE_NONE &&
+            (moveType == you->type1 || moveType == you->type2)) {
+            pill(c, ix + tw + 4, ty, "STAB", 0x36704A);
+        }
         ty += LINE;
         char pwr[16], mult[8], ppText[12];
-        if (pd_move_power(move) <= 0) snprintf(pwr, sizeof(pwr), "PWR -");
-        else snprintf(pwr, sizeof(pwr), "PWR %d", pd_move_power(move));
+        if (power <= 0) snprintf(pwr, sizeof(pwr), "PWR -");
+        else snprintf(pwr, sizeof(pwr), "PWR %d", power);
         int px = ix + pd_text(c, ix, ty, pwr, 0x606060, 0xC0C088) + 4;
-        if (foe && pd_move_power(move) > 0) {
-            mult_text(pd_type_multiplier_pct(pd_move_type(move), foe->type1, foe->type2), mult, sizeof(mult));
+        if (foe && power > 0) {
+            mult_text(pd_type_multiplier_pct(moveType, foe->type1, foe->type2), mult, sizeof(mult));
             pd_round_rect(c, px, ty + 1, pd_text_width(mult) + 6, 14, 2, 0x6868A0);
             pd_text(c, px + 3, ty, mult, 0xFFFFFF, PD_NO_SHADOW);
         }

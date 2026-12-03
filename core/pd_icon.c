@@ -34,13 +34,18 @@ static bool decode(const struct pd_game* g, int species, uint32_t* out) {
     uint32_t palStride = cfg->monPalIdxStride ? cfg->monPalIdxStride : 1;
     uint8_t w[4], idx;
     if (!pd_rom_read(g, cfg->monIconTable + (uint32_t) species * stride, w, 4)) return false;
-    const uint8_t* tiles = pd_rom_at(g, u32le(w), 16 * 32);
-    if (!tiles || tiles[0] == 0x10) return false;
-    if (!pd_rom_read(g, cfg->monIconPaletteIndices + (uint32_t) species * palStride, &idx, 1)) return false;
-    if (cfg->monPalIdxMask) idx = (uint8_t) (idx & cfg->monPalIdxMask);
-    if (idx > 15) return false;
-    if (!pd_rom_read(g, cfg->monIconPaletteTable + (uint32_t) idx * 8, w, 4)) return false;
-    const uint8_t* pal = pd_rom_at(g, u32le(w), 32);
+    const uint8_t* tiles = pd_rom_at(g, u32le(w), cfg->monIconRecord ? 1024 + 32 : 16 * 32);
+    if (!tiles) return false;
+    const uint8_t* pal;
+    if (cfg->monIconRecord) {
+        pal = tiles + 1024;
+    } else {
+        if (tiles[0] == 0x10) return false;
+        if (!pd_rom_read(g, cfg->monIconPaletteIndices + (uint32_t) species * palStride, &idx, 1)) return false;
+        if (cfg->monPalIdxMask) idx = (uint8_t) (idx & cfg->monPalIdxMask);
+        if (idx > 15 || !pd_rom_read(g, cfg->monIconPaletteTable + (uint32_t) idx * 8, w, 4)) return false;
+        pal = pd_rom_at(g, u32le(w), 32);
+    }
     if (!pal) return false;
     uint32_t colours[16];
     for (int i = 0; i < 16; i++) colours[i] = bgr555((uint16_t) (pal[i * 2] | pal[i * 2 + 1] << 8));

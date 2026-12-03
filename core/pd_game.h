@@ -42,6 +42,7 @@ struct pd_config {
     // 0 = a pointer every 4 bytes / a palette index every byte. Expansion
     // hacks keep both inside gSpeciesInfo, one record apart.
     uint32_t monIconStride, monPalIdxStride;
+    bool monIconRecord; // Two icon frames followed by their palette (Unbound).
     uint8_t monPalIdxMask; // 0 = use the byte; else keep these bits
     // struct BattlePokemon. 0 = retail FireRed/Emerald (0x58 bytes).
     int battleMonSize;
@@ -58,10 +59,14 @@ struct pd_config {
     uint32_t dexEntryStride;
     uint32_t speciesInfo;      // gBaseStats, 28 bytes per species
     uint32_t speciesToNational; // u16 per species from species 1
-    uint32_t abilityNames;     // 13 bytes each
+    uint32_t abilityNames;     // Fixed-width ability names
     uint32_t frontPics;        // {LZ77 pointer, size, tag} per species
     uint32_t palettes;         // {LZ77 pointer, tag} per species
     uint32_t regionalOrder;    // u16 national numbers; 0 = national 1..regionalCount
+    bool regionalOrderIsSpecies;
+    bool readFireRedMapPointers;
+    uint8_t abilityNameStride; // 0 selects the retail width of 13.
+    int frontPicCount; // 0 selects the retail species count.
     int regionalCount;
     const char* regionName;
     // ... and the save: SaveBlock2's owned / seen flags, SaveBlock1's two

@@ -148,7 +148,9 @@ int pd_dex_regional(const struct pd_game* g, int i) {
     if (!cfg || i < 1 || i > cfg->regionalCount) return 0;
     if (!cfg->regionalOrder) return i; // Kanto: national 1..151
     const uint8_t* p = pd_rom_at(g, cfg->regionalOrder + (uint32_t) (i - 1) * 2, 2);
-    return p ? u16(p) : 0;
+    if (!p) return 0;
+    int id = u16(p);
+    return cfg->regionalOrderIsSpecies ? pd_dex_national(g, id) : id;
 }
 
 bool pd_dex_entry(const struct pd_game* g, int national, struct pd_dex_entry* out) {
@@ -194,10 +196,11 @@ bool pd_dex_entry(const struct pd_game* g, int national, struct pd_dex_entry* ou
         out->type1 = b[6];
         out->type2 = b[7];
         int a1 = b[0x16], a2 = b[0x17];
-        const uint8_t* n1 = a1 ? pd_rom_at(g, cfg->abilityNames + (uint32_t) a1 * 13, 13) : NULL;
-        const uint8_t* n2 = a2 && a2 != a1 ? pd_rom_at(g, cfg->abilityNames + (uint32_t) a2 * 13, 13) : NULL;
-        if (n1) pd_gen3_text(n1, 13, out->ability1, sizeof(out->ability1));
-        if (n2) pd_gen3_text(n2, 13, out->ability2, sizeof(out->ability2));
+        uint32_t stride = cfg->abilityNameStride ? cfg->abilityNameStride : 13;
+        const uint8_t* n1 = a1 ? pd_rom_at(g, cfg->abilityNames + (uint32_t) a1 * stride, stride) : NULL;
+        const uint8_t* n2 = a2 && a2 != a1 ? pd_rom_at(g, cfg->abilityNames + (uint32_t) a2 * stride, stride) : NULL;
+        if (n1) pd_gen3_text(n1, stride, out->ability1, sizeof(out->ability1));
+        if (n2) pd_gen3_text(n2, stride, out->ability2, sizeof(out->ability2));
     }
     return true;
 }
@@ -215,7 +218,7 @@ bool pd_dex_sprite(const struct pd_game* g, int species, uint32_t* out) {
         palSrc = pd_rom_at(g, u32(e + 0x68), 4);
         if (!picLz || !palSrc) return false;
         palRaw = palSrc[0] != 0x10;
-    } else if (species < 1 || species >= SPECIES_COUNT) {
+    } else if (species < 1 || species >= (cfg->frontPicCount ? cfg->frontPicCount : SPECIES_COUNT)) {
         return false;
     } else {
         const uint8_t* pic = pd_rom_at(g, cfg->frontPics + (uint32_t) species * 8, 8);
