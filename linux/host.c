@@ -925,6 +925,7 @@ static int drv_u16(uint32_t addr) {
 
 static uint32_t party_menu_addr(const struct pd_game* g) {
     if (!g) return 0;
+    if (g->title && !strcmp(g->title, "Pokémon Azul Agua")) return 0;
     if (g->title && strstr(g->title, "Lazarus")) return 0x0201B67C;
     if (!strcmp(g->code, "BPEJ")) return 0x0203CB94;
     if (g->kind == PD_GAME_EMERALD) return 0x0203CEC8;
@@ -933,6 +934,7 @@ static uint32_t party_menu_addr(const struct pd_game* g) {
 }
 
 static uint32_t bag_state_addr(const struct pd_game* g) {
+    if (g && g->title && !strcmp(g->title, "Pokémon Azul Agua")) return 0;
     if (g && g->kind == PD_GAME_FIRERED) return 0x0203ACFC;
     return 0;
 }
@@ -1568,6 +1570,8 @@ static bool run_game(const char* file) {
     pd_ui_init(&ui, &g.settings);
     struct pd_snapshot snap, shown;
     pd_snapshot_read(&shown, &game, bus_read, &mem);
+    pd_ui_update(&ui, &shown);
+    pd_ui_set_battle_menu(&ui, pd_battle_menu(&game, bus_read, &mem));
     shown.frame = 0;
     struct pd_host_info host;
     fill_host(&host, file);

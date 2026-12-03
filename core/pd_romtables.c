@@ -467,6 +467,16 @@ static const struct pd_rt_profile RT_FR = {
     .map_ptr_count = 109,
 };
 
+// Azul Agua beta 1.4 multilingual keeps the English names in the GF header.
+static const struct pd_rt_profile RT_AZUL_AGUA = {
+    .header = 1, .region = "KANTO",
+    .species_mode = SP_FLAT, .species_stride = 11, .species_len = 11, .species_max = 421,
+    .stats_stride = 28, .stats_type = 6, .stats_gender = 16,
+    .item_inline = 1, .item_stride = 80, .item_len = 14, .item_max = 375, .item_key = 42, .item_desc = 48,
+    .move_inline = 1, .move_stride = 13, .move_len = 13, .move_max = 357,
+    .battle_stride = 12, .bits_off = -1, .power_off = 1, .type_off = 2,
+};
+
 static const struct pd_rt_profile RT_ROCKET = {
     .species_mode = SP_FLAT, .species = 0x08245EE0, .species_stride = 11, .species_len = 11, .species_max = 440,
     .stats = 0x08254784, .stats_stride = 28, .stats_type = 6, .stats_gender = 0x10, .item_inline = 1,
@@ -813,6 +823,7 @@ struct hack {
 };
 
 static const struct hack HACKS[] = {
+    { "7f557088fa4645da181e08e51a9dc4b7559cb16f", "Pokémon Azul Agua", 1, RAM_NONE, &RT_AZUL_AGUA },
     { "79ee6df0869c1773c8c6a5f764afc1f8d833d8bb", "Pokémon Heart and Soul", 2, RAM_HNS, &RT_HNS },
     { "b9f4d332d30fc88c379f9e037f9eae3b2755ead4", "Pokémon Emerald Seaglass", 2, RAM_SEAGLASS, &RT_SEAGLASS },
     { "1d20091c4d936f5eb122db8780554dd0829ffb63", "Pokémon Emerald Imperium", 2, RAM_IMPERIUM, &RT_IMPERIUM },
@@ -1346,6 +1357,36 @@ bool pd_hack_apply(struct pd_game* g, const char* sha1, const struct pd_config* 
     static struct pd_config liveCfg;
     liveCfg = *base;
     if (h->ram) apply_ram(&liveCfg, h->ram);
+    if (h->rt == &RT_AZUL_AGUA) {
+        liveCfg.playerParty = 0x020386DC;
+        liveCfg.playerPartyCount = 0x02038481;
+        liveCfg.enemyParty = 0x02038484;
+        liveCfg.battleMons = 0x02021410;
+        liveCfg.battlerPositions = 0x02021400;
+        liveCfg.battlersCount = 0x020213F4;
+        liveCfg.battlerPartyIndexes = 0x020213F8;
+        liveCfg.battleTypeFlags = 0x02020374;
+        liveCfg.gMain = 0x03003EBC;
+        liveCfg.saveBlock1Ptr = 0x03005E40;
+        liveCfg.saveBlock2Ptr = 0x03005E44;
+        liveCfg.mapHeader = 0x0202755C;
+        liveCfg.bagPockets = 0x020277EC;
+        liveCfg.encryptionKeyOff = 0xF24;
+        liveCfg.flagsOff = 0xF20;
+        liveCfg.varsOff = 0x1042;
+        liveCfg.dexSeenCopy2 = 0x3A6C;
+        liveCfg.gameStatsOff = 0x1244;
+        icons(&liveCfg, 0x0877DAB4, 0x0877E1A8, 0x0877E368, 0, 0);
+        liveCfg.frontPics = 0x082E0684;
+        liveCfg.palettes = 0x082E2948;
+        liveCfg.speciesInfo = 0x08772BD4;
+        liveCfg.speciesToNational = 0x0877005C;
+        liveCfg.abilityNames = 0x082BE9A4;
+        // Unsupported optional tables must not use retail ROM addresses.
+        liveCfg.dexEntries = 0x0875B5D8;
+        liveCfg.dexCategoryNames = 0x0873EA44;
+        liveCfg.trainers = liveCfg.learnsets = liveCfg.wildHeaders = 0;
+    }
     // These two builds share a RAM map and move their icon tables.
     if (!strcmp(sha1, "06e79d12afa578db97c23c1f7ba771fe2f8fe905"))
         icons(&liveCfg, 0x087FCBC0, 0x087FF798, 0x08800100, 0, 0);

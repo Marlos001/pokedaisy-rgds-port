@@ -14,6 +14,10 @@ struct battle_ctrl {
 static const struct battle_ctrl FR0 = {
     0x03004FE0, 0x0802E438, 0x0802EA10, 0x0803073C, 0x08030684, 0x0802E674,
 };
+// Observed controller callbacks in the multilingual beta 1.4 rival battle.
+static const struct battle_ctrl AZUL_AGUA = {
+    0x03004C14, 0x0803ECE0, 0x0803F360, 0x080410D0, 0x08040FF8, 0,
+};
 static const struct battle_ctrl FR1 = {
     0x03004FE0, 0x0802E44C, 0x0802EA24, 0x08030750, 0x08030698, 0x0802E688,
 };
@@ -26,6 +30,7 @@ static const struct battle_ctrl LAZ = {
 
 static const struct battle_ctrl* ctrl_for(const struct pd_game* g) {
     if (!g || !g->cfg) return NULL;
+    if (g->title && !strcmp(g->title, "Pokémon Azul Agua")) return &AZUL_AGUA;
     if (g->title && strstr(g->title, "Lazarus")) return &LAZ;
     if (!strcmp(g->code, "BPRE") || !strcmp(g->code, "BPGE"))
         return g->revision == 1 ? &FR1 : g->revision == 0 ? &FR0 : NULL;
