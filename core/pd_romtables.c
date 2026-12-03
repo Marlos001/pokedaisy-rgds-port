@@ -393,6 +393,18 @@ const struct pd_rt_profile pd_rt_lazarus = {
     .map_none = 0xD5,
 };
 
+// Recordkeepers 1.2.1.1 (author release Recordkeepers-2.1).
+static const struct pd_rt_profile RT_RECORDKEEPERS = {
+    .region = "RECORDKEEPERS", .species_mode = SP_INLINE, .species = 0x086BCFE8 + 296 + 51,
+    .species_stride = 296, .species_len = 13, .species_max = 0x6EA38 / 296,
+    .types_off = -45, .gender_off = -33, .moves = 0x08691390, .move_stride = 56,
+    .move_len = 20, .move_max = 0xF148 / 56 - 1, .bits_off = 10, .chart_kind = 1,
+    .chart = 0x0839EB68, .chart_n = 21, .chart_one = 4096, .type_set = TY_EXP,
+    .item_inline = 1, .items = 0x0866C61C, .item_stride = 80, .item_len = 20,
+    .item_max = 0x10310 / 80, .item_key = -1, .item_desc = -8,
+    .map_base = 0x090DA02C, .map_count = 213, .map_name_off = 4,
+};
+
 static const struct pd_rt_profile RT_HNS = {
     .region = "JOHTO", .species_mode = SP_INLINE, .species = 0x087E667C, .species_stride = 0x10C, .species_len = 13,
     .species_max = 1600, .types_off = -0x26, .gender_off = -0x1A, .items = 0x0878EFD4, .item_stride = 0x2C,
@@ -813,6 +825,7 @@ struct hack {
 };
 
 static const struct hack HACKS[] = {
+    { "8df1c9720842c668448d5ad880e9c48bb29d7200", "Pokémon Recordkeepers", 2, RAM_NONE, &RT_RECORDKEEPERS },
     { "79ee6df0869c1773c8c6a5f764afc1f8d833d8bb", "Pokémon Heart and Soul", 2, RAM_HNS, &RT_HNS },
     { "b9f4d332d30fc88c379f9e037f9eae3b2755ead4", "Pokémon Emerald Seaglass", 2, RAM_SEAGLASS, &RT_SEAGLASS },
     { "1d20091c4d936f5eb122db8780554dd0829ffb63", "Pokémon Emerald Imperium", 2, RAM_IMPERIUM, &RT_IMPERIUM },
@@ -1346,6 +1359,21 @@ bool pd_hack_apply(struct pd_game* g, const char* sha1, const struct pd_config* 
     static struct pd_config liveCfg;
     liveCfg = *base;
     if (h->ram) apply_ram(&liveCfg, h->ram);
+    if (h->rt == &RT_RECORDKEEPERS) {
+        liveCfg = (struct pd_config){
+            .recordkeepers = true, .playerParty = 0x02029D8C, .playerPartyCount = 0x02029B2D,
+            .enemyParty = 0x02029B34, .battleMons = 0x0200073C, .battlerPositions = 0x02000164,
+            .battlersCount = 0x020000C2, .battleTypeFlags = 0x020000BC, .battlerPartyIndexes = 0x02000168,
+            .battleStructPtr = 0x020000C4, .monToSwitchIntoOff = 140, .gMain = 0x030065F4,
+            .saveBlock1Ptr = 0x030050F8, .saveBlock2Ptr = 0x030050F4, .mapHeader = 0x020017C0,
+            .bagPockets = 0x02006D78, .moneyOff = 1168, .encryptionKeyOff = 68,
+            .bagOrder = {PD_POCKET_ITEMS, PD_POCKET_BALLS, PD_POCKET_TMHM, PD_POCKET_BERRIES, PD_POCKET_KEY},
+            .speciesInfo = 0x086BCFE8, .speciesMask = 0x7FF, .moveMask = 0x7FF,
+            .regionalCount = 1025, .regionName = "NATIONAL",
+        };
+        battle_exp(&liveCfg, 108, 37);
+        icons(&liveCfg, liveCfg.speciesInfo + 108, liveCfg.speciesInfo + 150, 0x090C4450, 296, 7);
+    }
     // These two builds share a RAM map and move their icon tables.
     if (!strcmp(sha1, "06e79d12afa578db97c23c1f7ba771fe2f8fe905"))
         icons(&liveCfg, 0x087FCBC0, 0x087FF798, 0x08800100, 0, 0);

@@ -168,6 +168,35 @@ static void side_button(struct pd_ui* ui, struct pd_canvas* c, int row, const ch
 
 void ui_map_tab(struct pd_ui* ui, struct pd_canvas* c, const struct pd_game* g, const struct pd_snapshot* s) {
     lastGame = g;
+    if (g->cfg && g->cfg->recordkeepers) {
+        const uint8_t* blocks = pd_rom_at(g, s->localMapBlocks, (size_t)s->mapW * s->mapH * 2);
+        if (!blocks || !s->mapW || !s->mapH) {
+            ui_notice(c, "LOCAL MAP", "Waiting for the current area", "");
+            return;
+        }
+        int cols = s->mapW < 56 ? s->mapW : 56, rows = s->mapH < 52 ? s->mapH : 52;
+        int left = s->x - cols / 2, top = s->y - rows / 2;
+        if (left + cols > s->mapW) left = s->mapW - cols;
+        if (top + rows > s->mapH) top = s->mapH - rows;
+        if (left < 0) left = 0;
+        if (top < 0) top = 0;
+        int scale = PD_MAP_H / rows;
+        if (scale > PD_MAP_W / cols) scale = PD_MAP_W / cols;
+        for (int y = 0; y < rows; ++y) for (int x = 0; x < cols; ++x) {
+            unsigned high = blocks[2 * ((top + y) * s->mapW + left + x) + 1];
+            uint32_t color = (high & 12) ? 0x394956 : 0xA2CCB8;
+            if (s->posOk && left + x == s->x && top + y == s->y) color = 0xF84937;
+            pd_fill(c, MAP_X + x * scale, MAP_Y + y * scale, scale, scale, color);
+        }
+        int y = CONTENT_Y + PD_MAP_H + 10;
+        pd_title_box(c, MARGIN, y, c->w - 2 * MARGIN, 30, PD_TITLE_FILL);
+        pd_text(c, MARGIN + 9, y + 8, "LOCAL MAP", PD_TITLE_TEXT, PD_TITLE_SHADOW);
+        pd_fill(c, 104, y + 12, 7, 7, 0xF84937);
+        pd_text(c, 117, y + 8, "You", PD_VALUE, PD_VALUE_SHADOW);
+        pd_fill(c, 178, y + 12, 7, 7, 0x394956);
+        pd_text(c, 191, y + 8, "Blocked", PD_VALUE, PD_VALUE_SHADOW);
+        return;
+    }
     const struct pd_map_art* art = pd_map_art(g);
     if (!art) {
         ui_notice(c, "NO MAP", "The region map's art wasn't found", "in this ROM.");

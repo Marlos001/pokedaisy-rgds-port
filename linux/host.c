@@ -925,6 +925,7 @@ static int drv_u16(uint32_t addr) {
 
 static uint32_t party_menu_addr(const struct pd_game* g) {
     if (!g) return 0;
+    if (g->cfg && g->cfg->recordkeepers) return 0;
     if (g->title && strstr(g->title, "Lazarus")) return 0x0201B67C;
     if (!strcmp(g->code, "BPEJ")) return 0x0203CB94;
     if (g->kind == PD_GAME_EMERALD) return 0x0203CEC8;
