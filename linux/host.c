@@ -94,6 +94,7 @@ struct video {
     SDL_Texture* texStatus;
     SDL_Texture* texHud;
     int stacked;
+    bool bananaStack;
     int rgdsTouch; // Wayland on the RG DS: the glass is one half of the 1280 desktop
     int gameBgr;   // mGBA pixels are 0xBBGGRR; the UI canvas is 0xRRGGBB
 };
@@ -417,7 +418,9 @@ static SDL_Renderer* make_renderer(SDL_Window* w) {
 static bool video_init(struct video* v, enum layout want) {
     int displays = SDL_GetNumVideoDisplays();
     const char* drv = getenv("SDL_VIDEODRIVER");
-    v->rgdsTouch = (drv && !strcmp(drv, "wayland")) || getenv("WAYLAND_DISPLAY") != NULL;
+    const char* panels = getenv("SDL_BANANA_PANELS");
+    v->bananaStack = panels && !strcmp(panels, "stack");
+    v->rgdsTouch = !v->bananaStack && ((drv && !strcmp(drv, "wayland")) || getenv("WAYLAND_DISPLAY") != NULL);
     v->layout = want;
     if (want == LAYOUT_AUTO) {
         v->layout = (displays >= 2) ? LAYOUT_DUAL : LAYOUT_STACKED;
@@ -438,13 +441,20 @@ static bool video_init(struct video* v, enum layout want) {
             RG_W, RG_H, flags | SDL_WINDOW_FULLSCREEN_DESKTOP);
         v->stacked = 0;
     } else if (v->layout == LAYOUT_STACKED) {
-        int h = RG_H * 2;
+        int w = RG_W, h = RG_H * 2;
         Uint32 f = flags;
         SDL_DisplayMode dm;
-        if (SDL_GetCurrentDisplayMode(0, &dm) == 0 && dm.w <= RG_W + 16 && dm.h <= h + 80)
-            f |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+        if (SDL_GetCurrentDisplayMode(0, &dm) == 0) {
+            if (v->bananaStack) {
+                w = dm.w;
+                h = dm.h;
+                f |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+            } else if (dm.w <= RG_W + 16 && dm.h <= h + 80) {
+                f |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+            }
+        }
         v->winTop = SDL_CreateWindow("PokeDaisy Linux - Anbernic RG DS",
-            SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, RG_W, h, f);
+            SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, f);
         v->winBot = v->winTop;
         v->stacked = 1;
     } else {
@@ -579,8 +589,9 @@ static void present_screens(struct video* v, int screenMode, const uint32_t* gam
     if (screenMode == PD_SCREEN_STRETCH) {
         dst.x = 0; dst.y = areaY; dst.w = topW; dst.h = areaH;
     } else if (screenMode == PD_SCREEN_PIXEL) {
-        int s = 2;
-        while (s > 1 && (GBA_W * s > topW || GBA_H * s > areaH)) s--;
+        int sx = topW / GBA_W, sy = areaH / GBA_H;
+        int s = sx < sy ? sx : sy;
+        if (s < 1) s = 1;
         dst.w = GBA_W * s; dst.h = GBA_H * s;
         dst.x = (topW - dst.w) / 2;
         dst.y = areaY + (areaH - dst.h) / 2;
@@ -754,6 +765,10 @@ static void finger_to_ui(struct video* v, float fx, float fy, int* ox, int* oy, 
     *onUi = 0;
     *ox = 0;
     *oy = 0;
+    if (v->bananaStack && v->stacked) {
+        if (fy < 0.5f) return;
+        fy = (fy - 0.5f) * 2.f;
+    }
     if (v->rgdsTouch) fx = rgds_touch_x(fx);
     if (fx < 0.f) fx = 0.f;
     if (fx > 1.f) fx = 1.f;
@@ -1301,7 +1316,7 @@ static bool handle_global_event(SDL_Event* e, struct video* v, struct pd_ui* ui,
     }
     if (e->type == SDL_FINGERDOWN || e->type == SDL_FINGERMOTION || e->type == SDL_FINGERUP) {
         int ox, oy, onUi;
-        if (v->rgdsTouch || !v->stacked) {
+        if (v->bananaStack || v->rgdsTouch || !v->stacked) {
             /* The glass is the bottom LCD. Its events are not tied to winBot. */
             finger_to_ui(v, e->tfinger.x, e->tfinger.y, &ox, &oy, &onUi);
             if (g.quick && g.wildOpen && onUi) {
