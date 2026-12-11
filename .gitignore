@@ -15,3 +15,8 @@ CMakeUserPresets.json
 # (already ignored) or must be added here before they are committed.
 scripts/
 .cursor/
+
+# RG DS cross build: device SDL2 copy and outputs
+.rgds-sysroot/
+dist-rgds/*
+!dist-rgds/INSTALL.md

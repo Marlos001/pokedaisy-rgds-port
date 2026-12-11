@@ -12,6 +12,22 @@ The GBA game runs on the **top** panel (libmgba 0.10.5). The live **companion** 
 
 Fan project, GPL-3. Not affiliated with Nintendo, Game Freak, The Pokémon Company, or Anbernic. **No ROM or BIOS is included.** Use legal dumps of your own cartridges.
 
+## Upstream 1.7 build (`pokedaisy`)
+
+Since the `upstream-sync-2026-12` branch, `pokedaisy` is upstream PokeDaisy's own dual-screen session
+(QUICK MENU, HUD, EXPAND, STATES, NUZLOCKE, BOXES, the 1.7 companion) from the `upstream` submodule
+(https://gitlab.com/pokedaisy/pokedaisy, pinned to a release tag), run by an SDL2 host in `rgds/main.c`.
+The port's earlier host and core still build as `pokedaisy-legacy`.
+
+- Get the sources: `git submodule update --init upstream && git -C upstream submodule update --init --depth 1 third_party/mgba third_party/armgba third_party/gpsp third_party/zlib`
+- The port's changes to upstream are patches in `rgds/patches/`, applied at configure time (Azul Agua's profile so far).
+- Sync with a newer upstream: check out its tag in `upstream/`, re-run CMake, fix any patch that no longer applies.
+- RG DS build: `rgds-build/build.sh` (Docker, Debian 12 aarch64 cross compiler, the device's SDL2 in `.rgds-sysroot/`).
+- Run: `pokedaisy [--home DIR] [--layout auto|stacked|dual|window] [--xbox] [--core mgba|armgba] ROM.gba`.
+  Settings go to `<home>/pokedaisy-1.7.ini`; saves (`<home>/saves/<rom>.sav`) are the same files as before.
+- Pad: A/B/L/R/Start/Select = GBA; X = companion focus; Y = QUICK MENU; L2 / R3 = previous / next tab;
+  R2 held = fast forward; L3 = QUICK MENU; X+Y held one second = quit.
+
 ## What runs today
 
 | | |

@@ -1,0 +1,86 @@
+diff --git i/3ds/core/pd_game.c w/3ds/core/pd_game.c
+index 915b09e9b..665cd8b8f 100644
+--- i/3ds/core/pd_game.c
++++ w/3ds/core/pd_game.c
+@@ -482,6 +482,64 @@ static const struct retail_dump RETAIL_DUMPS[] = {
+ 
+ // The hacks (and other versions) the companion reads, by SHA-1: Poller.detect's *_SHA1 cases, one per config the
+ // 3DS / Linux target generates (gamedata/targets/3ds.toml).
++// RG DS port: Azul Agua beta 1.4 multilingual (a FireRed rev 0 hack), ported from the RG DS port's PR #3 profile.
++// Retail FireRed's config with the hack's RAM and ROM tables; everything that calls into the ROM (FLY, FLASH, flight,
++// TM teach, trade evolution, field items, PC, party actions) is off, since retail's addresses would be wrong here.
++static struct pd_config PD_CONFIG_AZUL_AGUA;
++static void azul_agua_config(void) {
++    static bool done;
++    if (done) return;
++    done = true;
++    struct pd_config* c = &PD_CONFIG_AZUL_AGUA;
++    *c = PD_CONFIG_FIRERED_REV0;
++    c->playerParty = 0x020386DC;
++    c->playerPartyCount = 0x02038481;
++    c->enemyParty = 0x02038484;
++    c->battleMons = 0x02021410;
++    c->battlerPositions = 0x02021400;
++    c->battlersCount = 0x020213F4;
++    c->battlerPartyIndexes = 0x020213F8;
++    c->battleTypeFlags = 0x02020374;
++    c->gMain = 0x03003EBC;
++    c->saveBlock1Ptr = 0x03005E40;
++    c->saveBlock2Ptr = 0x03005E44;
++    c->mapHeader = 0x0202755C;
++    c->bagPockets = 0x020277EC;
++    c->encryptionKeyOff = 0xF24;
++    c->flagsOff = 0xF20;
++    c->varsOff = 0x1042;
++    c->dexSeenCopy2 = 0x3A6C;
++    c->gameStatsOff = 0x1244;
++    c->monIconTable = 0x0877DAB4;
++    c->monIconPaletteIndices = 0x0877E1A8;
++    c->monIconPaletteTable = 0x0877E368;
++    c->frontPics = 0x082E0684;
++    c->palettes = 0x082E2948;
++    c->speciesInfo = 0x08772BD4;
++    c->speciesToNational = 0x0877005C;
++    c->abilityNames = 0x082BE9A4;
++    // Its gItems (the GF header's at 0x1C8): 80-byte records, English / Spanish / Portuguese names and descriptions;
++    // the id at +42, the English description's pointer at +48.
++    static const struct pd_item_descs azulItemDescs = {.base = 0x086F9F20, .stride = 80, .descOff = 48, .idOff = 42};
++    c->itemDescs = &azulItemDescs;
++    // Its dex entries hold a category id, not the text: no reader for that here, so no dex entries.
++    c->dexEntries = 0;
++    c->dexEvolutions = c->dexTmhm = c->dexTmhmMoves = c->dexMapGroups = 0;
++    c->trainers = c->learnsets = c->wildHeaders = 0;
++    // The battle menus (the PR #3 controller addresses); no target or party pick.
++    c->battlerControllerFuncs = 0x03004C14;
++    c->handleInputChooseAction = 0x0803ECE0;
++    c->handleInputChooseMove = 0x0803F360;
++    c->completeWhenChoseItem = 0x080410D0;
++    c->waitForMonSelection = 0x08040FF8;
++    c->handleInputChooseTarget = 0;
++    c->partyMenu = 0;
++    c->pokemonStoragePtr = 0;
++    c->pcStorage = NULL;
++    c->partyFns = NULL;
++    memset(&c->flyFlagGet, 0, sizeof(struct pd_config) - offsetof(struct pd_config, flyFlagGet));
++}
++
+ struct known_rom {
+     const char* sha1;
+     const struct pd_config* cfg;
+@@ -630,6 +688,8 @@ static const struct known_rom KNOWN_ROMS[] = {
+      PD_GUIDE_NONE},
+     {"2b0b608666cc2d553ce08d88fa76dce1fa577e51", &PD_CONFIG_CERULEUM, PD_GAME_EMERALD, "Pokémon Ceruleum", PD_GUIDE_NONE},
+     {"1e27af00f8969375428a4393faccc87eebb93dca", &PD_CONFIG_CERULEUM_ALT, PD_GAME_EMERALD, "Pokémon Ceruleum", PD_GUIDE_NONE},
++    {"7f557088fa4645da181e08e51a9dc4b7559cb16f", &PD_CONFIG_AZUL_AGUA, PD_GAME_FIRERED, "Pokémon Azul Agua (RG DS port)",
++     PD_GUIDE_NONE},
+     {"8df1c9720842c668448d5ad880e9c48bb29d7200", &PD_CONFIG_RECORDKEEPERS, PD_GAME_EMERALD, "Pokémon RecordKeepers", PD_GUIDE_NONE},
+     {"4234507f92101a322aa5c0518a6aa1f1fe807832", &PD_CONFIG_OOPS_ALL_EEVEES, PD_GAME_FIRERED, "Pokémon Oops All Eevees!",
+      PD_GUIDE_NONE},
+@@ -754,6 +814,7 @@ static void identify(struct pd_game* g) {
+         }
+         return;
+     }
++    azul_agua_config();
+     for (const struct known_rom* k = KNOWN_ROMS; k->sha1; k++) {
+         if (strcmp(k->sha1, g->sha1)) continue;
+         g->cfg = k->cfg;
