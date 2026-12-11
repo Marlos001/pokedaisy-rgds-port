@@ -1,6 +1,6 @@
 # Installing the upstream-sync build on the RG DS Plus
 
-Built from branch `upstream-sync-2026-12` (port `0e45bc4`, upstream PokeDaisy `v1.7.1-beta.3`),
+Built from branch `upstream-sync-2026-12` (port `12eef79`, upstream PokeDaisy `v1.7.1-beta.3`),
 aarch64, Debian 12 cross compiler, linked against the device's own SDL 2.32.10.
 
 | File here | Goes to on the handheld | Notes |
@@ -12,7 +12,23 @@ aarch64, Debian 12 cross compiler, linked against the device's own SDL 2.32.10.
 Unchanged: `run-gba`, `supported.sha1` (all six ROMs on the device are already listed), `saves/`,
 `/data/banana/systems.conf`.
 
-## Steps (from this folder, on the PC)
+## Already running the first upstream-sync build (`bc33e889…`)?
+
+Only `pokedaisy` changed (RecordKeepers battle taps, Azul Agua Pokédex). Keep the original
+`pokedaisy-before-upstream-sync` as it is, and back up the first sync build under another name:
+
+```sh
+H='ssh -o BatchMode=yes -o HostName=192.168.15.3 banana'
+D=/data/home/pokedaisy-unbound
+$H "cd $D && cp -p pokedaisy pokedaisy-upstream-sync-1"
+$H "cat > $D/pokedaisy.new" < pokedaisy
+sha256sum pokedaisy; $H "cd $D && sha256sum pokedaisy.new"   # must match
+$H "cd $D && chmod 755 pokedaisy.new && mv pokedaisy.new pokedaisy"
+```
+
+Undo: `$H "cd $D && mv pokedaisy-upstream-sync-1 pokedaisy"`.
+
+## Fresh install over the old port build (from this folder, on the PC)
 
 ```sh
 H='ssh -o BatchMode=yes -o HostName=192.168.15.3 banana'
@@ -36,7 +52,7 @@ $H "cd $D && chmod 755 pokedaisy.new pokedaisy-legacy.new && mv pokedaisy.new po
 
 Expected sha256:
 
-- `pokedaisy` bc33e889e20e5e7f4b015a2e626d6e2b2df80309e55a5747f4f61d34942b5e6c
+- `pokedaisy` d6f5595268a293341ad9d09e32701d829c63442c4946be12ac3863ef12ef3161
 - `pokedaisy-legacy` 729502ac2c2f140de47574176ba1f4071a641932d06f482649492c88bc74616e
 
 Then launch a GBA game from BananaOS as usual (`run-gba` starts `./pokedaisy --xbox --layout stacked ...`).
@@ -51,8 +67,9 @@ The log is `$D/pokedaisy.log` (stdout) and `$D/pokedaisy-1.7.log`.
 - Buttons: A/B/L/R/Start/Select = GBA. X = companion focus. Y or L3 = QUICK MENU. L2 / R3 = previous / next
   companion tab. Hold R2 = fast forward. Hold X+Y for a second = quit to BananaOS.
 - Bottom screen: upstream 1.7's companion (PARTY, DEX, MAP, BAG, CARD, BOXES, NUZLOCKE, guides).
-- Recordkeepers: upstream reads it but has no battle-menu taps for it (PR #4's taps are only in
-  `pokedaisy-legacy`). Azul Agua: party, bag, map and battle menus from PR #3's addresses; no Pokédex pages.
+- RecordKeepers: tapping a move on the companion plays it (PR #4's addresses); no bag or party picks from the
+  companion in its battles.
+- Azul Agua: party, bag, map, Pokédex (pages and seen / caught counts) and battle menus (PR #3's addresses).
 
 ## Use the old host instead
 
