@@ -1,3 +1,4 @@
 [submodule "upstream"]
 	path = upstream
 	url = https://gitlab.com/pokedaisy/pokedaisy.git
+	ignore = dirty
