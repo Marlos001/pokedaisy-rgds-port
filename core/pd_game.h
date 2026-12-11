@@ -57,6 +57,7 @@ struct pd_config {
     // POKéDEX (the app's PokedexTables): ROM tables ...
     uint32_t dexEntries;       // gPokedexEntries, by national number
     uint32_t dexEntryStride;
+    uint32_t dexCategoryNames; // indexed 20-byte names when the entry stores a category ID
     uint32_t speciesInfo;      // gBaseStats, 28 bytes per species
     uint32_t speciesToNational; // u16 per species from species 1
     uint32_t abilityNames;     // Fixed-width ability names

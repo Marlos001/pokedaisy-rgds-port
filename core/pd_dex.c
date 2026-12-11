@@ -88,6 +88,14 @@ static void build_ext(const struct pd_game* g) {
     extOn = extToSpecies[1] != 0;
 }
 
+static void category_name(const struct pd_game* g, const uint8_t* entry, char* out, size_t size) {
+    const uint8_t* name = entry;
+    if (g->cfg->dexCategoryNames)
+        name = pd_rom_at(g, g->cfg->dexCategoryNames + u16(entry) * 20u, 12);
+    if (name) pd_gen3_text(name, 12, out, size);
+    else if (size) out[0] = 0;
+}
+
 static void build(const struct pd_game* g) {
     if (tablesRom == pd_rom_id(g)) return;
     tablesRom = pd_rom_id(g);
@@ -107,7 +115,7 @@ static void build(const struct pd_game* g) {
     const uint8_t* e1 = pd_rom_at(g, cfg->dexEntries + cfg->dexEntryStride, cfg->dexEntryStride);
     if (!nat || !e1) return;
     char category[24];
-    pd_gen3_text(e1, 12, category, sizeof(category));
+    category_name(g, e1, category, sizeof(category));
     // Retail entries say "SEED"; this FireRed says "Seed".
     if ((strcmp(category, "SEED") && strcmp(category, "Seed")) || u16(e1 + 0x0C) != 7 || u16(e1 + 0x0E) != 69 ||
         u16(nat) != 1) {
@@ -182,7 +190,7 @@ bool pd_dex_entry(const struct pd_game* g, int national, struct pd_dex_entry* ou
     if (out->species > SPECIES_COUNT - 1) return out->species != 0;
     const uint8_t* e = pd_rom_at(g, cfg->dexEntries + (uint32_t) national * cfg->dexEntryStride, cfg->dexEntryStride);
     if (!e) return out->species != 0;
-    pd_gen3_text(e, 12, out->category, sizeof(out->category));
+    category_name(g, e, out->category, sizeof(out->category));
     out->heightDm = u16(e + 0x0C);
     out->weightHg = u16(e + 0x0E);
     const uint8_t* d = pd_rom_at(g, u32(e + 0x10), 200);
