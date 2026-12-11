@@ -20,7 +20,7 @@ Since the `upstream-sync-2026-12` branch, `pokedaisy` is upstream PokeDaisy's ow
 The port's earlier host and core still build as `pokedaisy-legacy`.
 
 - Get the sources: `git submodule update --init upstream && git -C upstream submodule update --init --depth 1 third_party/mgba third_party/armgba third_party/gpsp third_party/zlib`
-- The port's changes to upstream are patches in `rgds/patches/`, applied at configure time (Azul Agua's profile so far).
+- The port's changes to upstream are patches in `rgds/patches/`, applied at configure time (Azul Agua's profile and Pokédex, RecordKeepers' battle taps).
 - Sync with a newer upstream: check out its tag in `upstream/`, re-run CMake, fix any patch that no longer applies.
 - RG DS build: `rgds-build/build.sh` (Docker, Debian 12 aarch64 cross compiler, the device's SDL2 in `.rgds-sysroot/`).
 - Run: `pokedaisy [--home DIR] [--layout auto|stacked|dual|window] [--xbox] [--core mgba|armgba] ROM.gba`.
