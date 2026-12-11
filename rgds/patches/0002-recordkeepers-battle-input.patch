@@ -1,0 +1,45 @@
+--- a/3ds/core/pd_game.c
++++ b/3ds/core/pd_game.c
+@@ -545,6 +545,25 @@
+     memset(&c->flyFlagGet, 0, sizeof(struct pd_config) - offsetof(struct pd_config, flyFlagGet));
+ }
+ 
++// RG DS port: RecordKeepers v1.2.1's battle menus, from the RG DS port's PR #4 (checked on the handheld: a move picked
++// from the companion in the tutorial battle hit). Upstream's config with the controller callbacks added: the action
++// menu, the move menu (its 2x2 cell walk) and the target screen; no bag or party pick (no addresses for those).
++static struct pd_config PD_CONFIG_RECORDKEEPERS_RGDS;
++static void recordkeepers_config(void) {
++    static bool done;
++    if (done) return;
++    done = true;
++    struct pd_config* c = &PD_CONFIG_RECORDKEEPERS_RGDS;
++    *c = PD_CONFIG_RECORDKEEPERS;
++    c->battlerControllerFuncs = 0x0300231C;
++    c->handleInputChooseAction = 0x080568E1;
++    c->handleInputChooseMove = 0x08053851;
++    c->handleInputChooseTarget = 0x08051D99;
++    c->completeWhenChoseItem = 0;
++    c->waitForMonSelection = 0;
++    c->partyMenu = 0;
++}
++
+ struct known_rom {
+     const char* sha1;
+     const struct pd_config* cfg;
+@@ -695,7 +714,7 @@
+     {"1e27af00f8969375428a4393faccc87eebb93dca", &PD_CONFIG_CERULEUM_ALT, PD_GAME_EMERALD, "Pokémon Ceruleum", PD_GUIDE_NONE},
+     {"7f557088fa4645da181e08e51a9dc4b7559cb16f", &PD_CONFIG_AZUL_AGUA, PD_GAME_FIRERED, "Pokémon Azul Agua (RG DS port)",
+      PD_GUIDE_NONE},
+-    {"8df1c9720842c668448d5ad880e9c48bb29d7200", &PD_CONFIG_RECORDKEEPERS, PD_GAME_EMERALD, "Pokémon RecordKeepers", PD_GUIDE_NONE},
++    {"8df1c9720842c668448d5ad880e9c48bb29d7200", &PD_CONFIG_RECORDKEEPERS_RGDS, PD_GAME_EMERALD, "Pokémon RecordKeepers", PD_GUIDE_NONE},
+     {"4234507f92101a322aa5c0518a6aa1f1fe807832", &PD_CONFIG_OOPS_ALL_EEVEES, PD_GAME_FIRERED, "Pokémon Oops All Eevees!",
+      PD_GUIDE_NONE},
+     {"79ee6df0869c1773c8c6a5f764afc1f8d833d8bb", &PD_CONFIG_HEART_AND_SOUL, PD_GAME_EMERALD, "Pokémon Heart and Soul",
+@@ -820,6 +839,7 @@
+         return;
+     }
+     azul_agua_config();
++    recordkeepers_config();
+     for (const struct known_rom* k = KNOWN_ROMS; k->sha1; k++) {
+         if (strcmp(k->sha1, g->sha1)) continue;
+         g->cfg = k->cfg;

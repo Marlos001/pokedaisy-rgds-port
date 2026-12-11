@@ -1,16 +1,29 @@
 # The RG DS port's changes to upstream PokeDaisy, kept as patches over the `upstream` submodule (rgds/patches/*.patch,
-# in name order) so a later sync is a submodule bump and a re-check of these. Each is applied once: one that already is
-# (it applies in reverse) is left alone; one that applies neither way stops the configure.
+# in name order) so a later sync is a submodule bump and a re-check of these. Each configure puts the files the patches
+# touch back to the submodule's commit and applies the whole series again (so hand edits to those files in upstream/
+# are lost: change the patches instead). A patch that doesn't apply stops the configure.
 find_package(Git REQUIRED)
 file(GLOB RGDS_PATCHES "${CMAKE_CURRENT_LIST_DIR}/patches/*.patch")
 list(SORT RGDS_PATCHES)
+set(touched "")
+foreach(p ${RGDS_PATCHES})
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${UPSTREAM}" apply --numstat "${p}"
+                    OUTPUT_VARIABLE stat RESULT_VARIABLE rc ERROR_QUIET)
+    string(REGEX MATCHALL "[^\n]+" lines "${stat}")
+    foreach(line ${lines})
+        string(REGEX REPLACE "^[0-9-]+\t[0-9-]+\t" "" path "${line}")
+        list(APPEND touched "${path}")
+    endforeach()
+endforeach()
+if(touched)
+    list(REMOVE_DUPLICATES touched)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${UPSTREAM}" checkout HEAD -- ${touched} RESULT_VARIABLE rc)
+    if(NOT rc EQUAL 0)
+        message(FATAL_ERROR "couldn't reset ${touched} in upstream/")
+    endif()
+endif()
 foreach(p ${RGDS_PATCHES})
     get_filename_component(name "${p}" NAME)
-    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${UPSTREAM}" apply --reverse --check "${p}"
-                    RESULT_VARIABLE applied OUTPUT_QUIET ERROR_QUIET)
-    if(applied EQUAL 0)
-        continue()
-    endif()
     execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${UPSTREAM}" apply "${p}" RESULT_VARIABLE rc ERROR_VARIABLE err)
     if(NOT rc EQUAL 0)
         message(FATAL_ERROR "rgds/patches/${name} doesn't apply to upstream/: ${err}")

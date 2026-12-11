@@ -1,8 +1,24 @@
+diff --git i/3ds/core/pd_dex.c w/3ds/core/pd_dex.c
+index b3222c926..f0de7fc93 100644
+--- i/3ds/core/pd_dex.c
++++ w/3ds/core/pd_dex.c
+@@ -153,7 +153,10 @@ static bool in_rom(const struct pd_game* g, uint32_t addr) {
+ static void entry_category(const struct pd_game* g, const uint8_t* e, char* out, size_t outLen) {
+     const struct pd_config* cfg = g->cfg;
+     out[0] = 0;
+-    if (cfg->entryCategoryPtr) {
++    if (cfg->entryCategoryNames) {
++        const uint8_t* s = pd_rom_at(g, cfg->entryCategoryNames + (uint32_t) u16(e) * 20u, 20);
++        if (s) pd_gen3_text(s, 20, out, outLen);
++    } else if (cfg->entryCategoryPtr) {
+         uint32_t p = u32(e);
+         const uint8_t* s = in_rom(g, p) ? pd_rom_at(g, p, (size_t) cfg->entryCategoryLen + 1) : NULL;
+         if (s) pd_gen3_text(s, (size_t) cfg->entryCategoryLen + 1, out, outLen);
 diff --git i/3ds/core/pd_game.c w/3ds/core/pd_game.c
-index 915b09e9b..665cd8b8f 100644
+index 915b09e9b..173529c45 100644
 --- i/3ds/core/pd_game.c
 +++ w/3ds/core/pd_game.c
-@@ -482,6 +482,64 @@ static const struct retail_dump RETAIL_DUMPS[] = {
+@@ -482,6 +482,69 @@ static const struct retail_dump RETAIL_DUMPS[] = {
  
  // The hacks (and other versions) the companion reads, by SHA-1: Poller.detect's *_SHA1 cases, one per config the
  // 3DS / Linux target generates (gamedata/targets/3ds.toml).
@@ -33,6 +49,9 @@ index 915b09e9b..665cd8b8f 100644
 +    c->flagsOff = 0xF20;
 +    c->varsOff = 0x1042;
 +    c->dexSeenCopy2 = 0x3A6C;
++    // Seen sits one byte later than retail's (SaveBlock2 + 0x5D): with the user's save it is the byte-for-byte match of
++    // both SaveBlock1 copies, and caught (+0x28, retail's) is a subset of it.
++    c->dexSeenOff = 0x5D;
 +    c->gameStatsOff = 0x1244;
 +    c->monIconTable = 0x0877DAB4;
 +    c->monIconPaletteIndices = 0x0877E1A8;
@@ -46,8 +65,10 @@ index 915b09e9b..665cd8b8f 100644
 +    // the id at +42, the English description's pointer at +48.
 +    static const struct pd_item_descs azulItemDescs = {.base = 0x086F9F20, .stride = 80, .descOff = 48, .idOff = 42};
 +    c->itemDescs = &azulItemDescs;
-+    // Its dex entries hold a category id, not the text: no reader for that here, so no dex entries.
-+    c->dexEntries = 0;
++    // Its gPokedexEntries: retail's 0x24-byte entries, but a u16 category id where the 12 bytes of text were, into a
++    // table of 20-byte names (entry 1: id 1, SEED, 0.7 m, 6.9 kg, its English text at +0x10).
++    c->dexEntries = 0x0875B5D8;
++    c->entryCategoryNames = 0x0873EA44;
 +    c->dexEvolutions = c->dexTmhm = c->dexTmhmMoves = c->dexMapGroups = 0;
 +    c->trainers = c->learnsets = c->wildHeaders = 0;
 +    // The battle menus (the PR #3 controller addresses); no target or party pick.
@@ -67,7 +88,7 @@ index 915b09e9b..665cd8b8f 100644
  struct known_rom {
      const char* sha1;
      const struct pd_config* cfg;
-@@ -630,6 +688,8 @@ static const struct known_rom KNOWN_ROMS[] = {
+@@ -630,6 +693,8 @@ static const struct known_rom KNOWN_ROMS[] = {
       PD_GUIDE_NONE},
      {"2b0b608666cc2d553ce08d88fa76dce1fa577e51", &PD_CONFIG_CERULEUM, PD_GAME_EMERALD, "Pokémon Ceruleum", PD_GUIDE_NONE},
      {"1e27af00f8969375428a4393faccc87eebb93dca", &PD_CONFIG_CERULEUM_ALT, PD_GAME_EMERALD, "Pokémon Ceruleum", PD_GUIDE_NONE},
@@ -76,7 +97,7 @@ index 915b09e9b..665cd8b8f 100644
      {"8df1c9720842c668448d5ad880e9c48bb29d7200", &PD_CONFIG_RECORDKEEPERS, PD_GAME_EMERALD, "Pokémon RecordKeepers", PD_GUIDE_NONE},
      {"4234507f92101a322aa5c0518a6aa1f1fe807832", &PD_CONFIG_OOPS_ALL_EEVEES, PD_GAME_FIRERED, "Pokémon Oops All Eevees!",
       PD_GUIDE_NONE},
-@@ -754,6 +814,7 @@ static void identify(struct pd_game* g) {
+@@ -754,6 +819,7 @@ static void identify(struct pd_game* g) {
          }
          return;
      }
@@ -84,3 +105,15 @@ index 915b09e9b..665cd8b8f 100644
      for (const struct known_rom* k = KNOWN_ROMS; k->sha1; k++) {
          if (strcmp(k->sha1, g->sha1)) continue;
          g->cfg = k->cfg;
+diff --git i/3ds/core/pd_game.h w/3ds/core/pd_game.h
+index 59e2217e6..36daa97d6 100644
+--- i/3ds/core/pd_game.h
++++ w/3ds/core/pd_game.h
+@@ -295,6 +295,7 @@ struct pd_config {
+     bool entriesBySpecies;     // gPokedexEntries is indexed by species, not national number
+     int entryCategoryLen;      // bytes of category text at the start of an entry
+     bool entryCategoryPtr;     // the entry starts with a pointer to its category text
++    uint32_t entryCategoryNames; // RG DS port: the entry starts with a u16 category id into these 20-byte names (Azul Agua)
+     int entryHeightOff, entryDescOff, descriptionPage2Off; // -1 = one page
+     int abilityNameLength, abilityNameStride; // 0 stride = the length
+     bool abilityNamePtr;       // each ability record starts with a pointer to the name
