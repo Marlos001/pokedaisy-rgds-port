@@ -16,6 +16,7 @@ enum pd_game_kind {
 };
 
 struct pd_config {
+    bool recordkeepers;
     uint32_t playerParty;
     uint32_t playerPartyCount;
     uint32_t battleMons;

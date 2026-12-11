@@ -91,6 +91,7 @@ struct pd_snapshot {
     bool posOk;
     int x, y, mapGroup, mapNum;
     int mapW, mapH, mapType;
+    uint32_t localMapBlocks;
     int gender; // SaveBlock2.playerGender: 0 boy, 1 girl, -1 unknown
     // Lazarus: which of this map's back-to-back wild headers to read (night,
     // or Altering Cave's var). 0 everywhere else.

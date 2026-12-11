@@ -5,6 +5,7 @@
 
 #include "pd_lazarus.h"
 #include "pd_map.h"
+#include "pd_romtables.h"
 #include "pd_snapshot.h"
 #include "pd_tables.h"
 
@@ -103,6 +104,21 @@ static void build(const struct pd_game* g) {
     laz = false;
     memset(toNational, 0, sizeof(toNational));
     memset(toSpecies, 0, sizeof(toSpecies));
+    if (g->cfg && g->cfg->recordkeepers) {
+        memset(extToNational, 0, sizeof(extToNational));
+        memset(extToSpecies, 0, sizeof(extToSpecies));
+        for (int i = 1; i < g->rt->species_max && i < EXT_SPECIES; i++) {
+            const uint8_t* e = pd_rom_at(g, g->cfg->speciesInfo + i * 296, 296);
+            if (!e) break;
+            int n = u16(e + 66);
+            if (n < 1 || n > PD_NATIONAL_COUNT) continue;
+            extToNational[i] = n;
+            if (!extToSpecies[n]) extToSpecies[n] = i;
+        }
+        extOn = extToSpecies[1] != 0;
+        extNames = 0;
+        return;
+    }
     build_ext(g);
     if (pd_is_lazarus(g) && pd_laz_species_named(g, 25)) {
         laz = true;
@@ -165,6 +181,22 @@ bool pd_dex_entry(const struct pd_game* g, int national, struct pd_dex_entry* ou
     memset(out, 0, sizeof(*out));
     const struct pd_config* cfg = g->cfg;
     if (!pd_dex_available(g) || !cfg) return false;
+    if (cfg->recordkeepers) {
+        out->national = national;
+        out->species = pd_dex_species(g, national);
+        const uint8_t* e = pd_rom_at(g, cfg->speciesInfo + out->species * 296, 296);
+        if (!out->species || !e) return false;
+        pd_gen3_text(e + 38, 13, out->category, sizeof(out->category));
+        out->heightDm = u16(e + 68);
+        out->weightHg = u16(e + 70);
+        const uint8_t* desc = pd_rom_at(g, u32(e + 80), 200);
+        if (desc) pd_gen3_text(desc, 200, out->description, sizeof(out->description));
+        static const int order[] = {0, 1, 2, 4, 5, 3};
+        for (int i = 0; i < 6; ++i) out->stats[i] = e[order[i]];
+        out->type1 = e[6];
+        out->type2 = e[7];
+        return true;
+    }
     if (laz) {
         out->national = national;
         out->species = pd_dex_species(g, national);
@@ -219,7 +251,14 @@ bool pd_dex_sprite(const struct pd_game* g, int species, uint32_t* out) {
     const uint8_t* picLz = NULL;
     const uint8_t* palSrc = NULL;
     bool palRaw = false;
-    if (laz) {
+    if (cfg->recordkeepers) {
+        if (species < 1 || species >= g->rt->species_max) return false;
+        const uint8_t* e = pd_rom_at(g, cfg->speciesInfo + species * 296, 296);
+        if (!e) return false;
+        picLz = pd_rom_at(g, u32(e + 92), 4);
+        palSrc = pd_rom_at(g, u32(e + 100), 4);
+        palRaw = palSrc && palSrc[0] != 0x10;
+    } else if (laz) {
         const uint8_t* e = pd_laz_species(g, species);
         if (!e) return false;
         picLz = pd_rom_at(g, u32(e + 0x58), 4);

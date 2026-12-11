@@ -24,6 +24,9 @@ static const struct battle_ctrl FR1 = {
 static const struct battle_ctrl EM = {
     0x03005D60, 0x08057588, 0x08057BFC, 0x080598E0, 0x08059828, 0x08057824,
 };
+static const struct battle_ctrl RECORDKEEPERS = {
+    0x0300231C, 0x080568E1, 0x08053851, 0, 0, 0x08051D99,
+};
 static const struct battle_ctrl LAZ = {
     0x03002248, 0x0805D649, 0x0805DF0D, 0x0805FD79, 0x0805FCA9, 0x0805D8A5,
 };
@@ -31,6 +34,7 @@ static const struct battle_ctrl LAZ = {
 static const struct battle_ctrl* ctrl_for(const struct pd_game* g) {
     if (!g || !g->cfg) return NULL;
     if (g->title && !strcmp(g->title, "Pokémon Azul Agua")) return &AZUL_AGUA;
+    if (g->cfg->recordkeepers) return &RECORDKEEPERS;
     if (g->title && strstr(g->title, "Lazarus")) return &LAZ;
     if (!strcmp(g->code, "BPRE") || !strcmp(g->code, "BPGE"))
         return g->revision == 1 ? &FR1 : g->revision == 0 ? &FR0 : NULL;

@@ -173,6 +173,7 @@ bool pd_decode_party_mon(const uint8_t* raw, struct pd_mon* m) {
         m->moves[i] = u16(data + off[1] + i * 2);
         if (pcfg && pcfg->moveMask) m->moves[i] = (uint16_t) (m->moves[i] & pcfg->moveMask);
         m->pp[i] = data[off[1] + 8 + i];
+        if (pcfg && pcfg->recordkeepers) m->pp[i] &= 0x7F;
     }
     m->personality = personality;
     m->level = raw[0x54];
@@ -367,6 +368,7 @@ void pd_snapshot_read(struct pd_snapshot* s, const struct pd_game* g, pd_read_fn
         s->mapW = (int) w;
         s->mapH = (int) h;
         s->mapType = type;
+        if (cfg->recordkeepers) read_u32(read, ctx, layout + 12, &s->localMapBlocks);
     }
 }
 
@@ -435,6 +437,13 @@ static void read_save_fields(struct pd_snapshot* s, const struct pd_config* cfg,
                 s->wildSet = 1;
             }
         }
+    }
+
+    if (cfg->recordkeepers) {
+        s->dexOk = read(ctx, sb1 + 7712, s->dexSeen, sizeof(s->dexSeen)) &&
+                   read(ctx, sb1 + 7841, s->dexCaught, sizeof(s->dexCaught));
+        s->dexNational = true;
+        return;
     }
 
     // struct Pokedex at SaveBlock2+0x18: owned at +0x10, seen at +0x44.
