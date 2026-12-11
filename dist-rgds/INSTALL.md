@@ -18,7 +18,7 @@ Only `pokedaisy` changed (RecordKeepers battle taps, Azul Agua Pokédex). Keep t
 `pokedaisy-before-upstream-sync` as it is, and back up the first sync build under another name:
 
 ```sh
-H='ssh -o BatchMode=yes -o HostName=192.168.15.3 banana'
+H="ssh root@${RGDS_HOST:?set RGDS_HOST to the handheld's IP}"
 D=/data/home/pokedaisy-unbound
 $H "cd $D && cp -p pokedaisy pokedaisy-upstream-sync-1"
 $H "cat > $D/pokedaisy.new" < pokedaisy
@@ -31,7 +31,7 @@ Undo: `$H "cd $D && mv pokedaisy-upstream-sync-1 pokedaisy"`.
 ## Fresh install over the old port build (from this folder, on the PC)
 
 ```sh
-H='ssh -o BatchMode=yes -o HostName=192.168.15.3 banana'
+H="ssh root@${RGDS_HOST:?set RGDS_HOST to the handheld's IP}"
 D=/data/home/pokedaisy-unbound
 
 # 1. Back up the current binary and the saves on the handheld
