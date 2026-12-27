@@ -1,0 +1,314 @@
+diff --git i/3ds/core/pd_configs_gen.h w/3ds/core/pd_configs_gen.h
+index 42352ce..1169d86 100644
+--- i/3ds/core/pd_configs_gen.h
++++ w/3ds/core/pd_configs_gen.h
+@@ -7637,9 +7637,9 @@ static const struct pd_config PD_CONFIG_GHOST_GREY = {
+     .abilityNamePtr = false,
+     .baseStats = &(const struct pd_base_stats){ .stride = 28, .abilitiesOff = 0x16, .typesOff = 6 },
+     .expansion = 0,
+-    .probeCategory = "SEED",
+-    .probeHeight = 7,
+-    .probeWeight = 69,
++    .probeCategory = "Grass Quill",
++    .probeHeight = 3,
++    .probeWeight = 15,
+     .probeSpecies = 1,
+     .regionName = "KANTO",
+     .trainerMonStride = 0,
+diff --git i/3ds/core/pd_game.c w/3ds/core/pd_game.c
+index ffd7921..355e25d 100644
+--- i/3ds/core/pd_game.c
++++ w/3ds/core/pd_game.c
+@@ -693,6 +693,9 @@ static const struct known_rom KNOWN_ROMS[] = {
+      PD_GUIDE_GHOST_GREY},
+     {"0dafc0116b74406a2df491e26ccb40dd362fb0b7", &PD_CONFIG_GHOST_GREY, PD_GAME_FIRERED, "Pokémon Ghost Grey",
+      PD_GUIDE_GHOST_GREY},
++    // RG DS port, this port only: v1.0.5, not sent upstream (its developer asked PokeDaisy to drop the game).
++    {"fc52390b8cb831745620e1f0e02c34ba09406d55", &PD_CONFIG_GHOST_GREY, PD_GAME_FIRERED, "Pokémon Ghost Grey",
++     PD_GUIDE_GHOST_GREY},
+     {"afe4c8e0f9c7186860fcea5f25d8318f5d7929b9", &PD_CONFIG_SWORD_SHIELD, PD_GAME_FIRERED, "Pokémon Sword and Shield Ultimate Plus",
+      PD_GUIDE_SWORD_SHIELD},
+     {"daa2f89934d2c0447d5271dabeba86bfba04e1fd", &PD_CONFIG_SWORD_SHIELD, PD_GAME_FIRERED, "Pokémon Sword and Shield Ultimate Plus",
+diff --git i/3ds/core/pd_games_gen.c w/3ds/core/pd_games_gen.c
+index ad23be2..de3ff00 100644
+--- i/3ds/core/pd_games_gen.c
++++ w/3ds/core/pd_games_gen.c
+@@ -4448,6 +4448,13 @@ static const struct pd_config patch_444 = {
+     .pcCrcs = { 2035203133, 4093384824 },
+     .pcScript = 33816564,
+ };
++// RG DS port, this device only: Pokémon Ghost Grey's four greys, the app's GhostGreyPartyPalette and GhostGreyBag (sampled
++// off its party menu and bag), light and dark.
++static const struct pd_party_palette pp_ghost_grey = { { 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x000000, PD_NO_SHADOW }, { 0x000000, 0xADADAD, 0xADADAD, 0xADADAD, 0xADADAD, 0x000000, PD_NO_SHADOW }, { 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x000000, PD_NO_SHADOW }, { 0x000000, 0xADADAD, 0xADADAD, 0xADADAD, 0xADADAD, 0x000000, PD_NO_SHADOW }, { 0 }, false, 0x000000, PD_NO_SHADOW, 0x000000, PD_NO_SHADOW, 0x000000, PD_NO_SHADOW, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, { 0x000000, 0x000000 }, { 0x000000, 0x000000 }, { 0x000000, 0x000000 }, { 0xFFFFFF, 0xFFFFFF }, { 0x525252, 0xADADAD, 0xADADAD, 0xFFFFFF }, 89 };
++static const struct pd_party_palette pp_ghost_grey_night = { { 0xE8E8E8, 0x181818, 0x181818, 0x181818, 0x181818, 0xE8E8E8, PD_NO_SHADOW }, { 0xE8E8E8, 0x525252, 0x525252, 0x525252, 0x525252, 0xE8E8E8, PD_NO_SHADOW }, { 0xE8E8E8, 0x181818, 0x181818, 0x181818, 0x181818, 0xE8E8E8, PD_NO_SHADOW }, { 0xE8E8E8, 0x525252, 0x525252, 0x525252, 0x525252, 0xE8E8E8, PD_NO_SHADOW }, { 0 }, false, 0xE8E8E8, PD_NO_SHADOW, 0xE8E8E8, PD_NO_SHADOW, 0xE8E8E8, PD_NO_SHADOW, 0xE8E8E8, 0x181818, 0x181818, 0x181818, { 0xE8E8E8, 0xE8E8E8 }, { 0xE8E8E8, 0xE8E8E8 }, { 0xE8E8E8, 0xE8E8E8 }, { 0x181818, 0x181818 }, { 0xADADAD, 0x525252, 0x525252, 0x181818 }, 89 };
++static const struct pd_bag_palette bp_ghost_grey = { { { 0x000000, 1 }, { 0xFFFFFF, 1 }, { 0x000000, 1 }, { 0xFFFFFF, 1 } }, { { 0x000000, 1 }, { 0xFFFFFF, 1 }, { 0x000000, 1 } }, 4, 3, 3, 0xFFFFFF, 0xADADAD, 0x000000, PD_NO_SHADOW, 0x000000, PD_NO_SHADOW, 0x000000, 0xFFFFFF, 0x000000, PD_NO_SHADOW, true, true, 0xFFFFFF, 0xFFFFFF };
++static const struct pd_bag_palette bp_ghost_grey_night = { { { 0xE8E8E8, 1 }, { 0x181818, 1 }, { 0xE8E8E8, 1 }, { 0x181818, 1 } }, { { 0xE8E8E8, 1 }, { 0x181818, 1 }, { 0xE8E8E8, 1 } }, 4, 3, 3, 0x181818, 0x525252, 0xE8E8E8, PD_NO_SHADOW, 0xE8E8E8, PD_NO_SHADOW, 0xE8E8E8, 0x181818, 0xE8E8E8, PD_NO_SHADOW, true, true, 0x1D2027, 0x1D2027 };
++
+ const struct pd_game_entry pd_game_entries[] = {
+     { .sha1 = "00e70c0384a5f1698588034201fd5b849d3542e2", .file = "Pokemon Amethyst (v1.3.0)", .title = "Pokémon Amethyst", .language = 'E', .gameKind = "AMETHYST", .party = { &pp_0, &pp_0 }, .bag = { &bp_137, &bp_138 }, .backdrop = { 0x4AADA5, 0x398C8C, 0x216B63 }, .romRegionMap = true, .partyStyle = &ps_139, .partyBackdrops = pb_140, .partyBackdropCount = 1, .fieldCfg = &patch_37 },
+     { .sha1 = "015a5d380afe316a2a6fcc561798ebff9dfb3009", .file = "Pokemon - Versione Rubino (Italy) (Rev 1)", .title = "Pokémon Versione Rubino", .language = 'I', .gameKind = "EMERALD", .party = { &pp_0, &pp_0 }, .bag = { &bp_1, &bp_2 }, .backdrop = { 0xCED67B, 0xB5B55A, 0x8C9C29 }, .romRegionMap = true, .partyStyle = &ps_125, .partyBackdrops = pb_126, .partyBackdropCount = 1, .fieldCfg = &patch_33, .boxSwap = &bs_129 },
+@@ -4631,6 +4638,7 @@ const struct pd_game_entry pd_game_entries[] = {
+     { .sha1 = "f4cd194bdee0d04ca4eac29e09b8e4e9d818c133", .file = "Pokemon - Crystal Version (USA)", .title = "Pokémon Crystal", .language = 'E', .gameKind = "CRYSTAL", .party = { &pp_316, &pp_317 }, .bag = { &bp_318, &bp_319 }, .backdrop = { 0x4AADA5u, 0x398C8Cu, 0x216B63u }, .gbDex = &dex_321, .gbArt = &art_322, .mapsecAt = ma_323, .mapsecAtCount = 96 },
+     { .sha1 = "f729dd571fb2c09e72c5c1d68fe0a21e72713d34", .file = "Pokemon - Versione Zaffiro (Italy)", .title = "Pokémon Versione Zaffiro", .language = 'I', .gameKind = "EMERALD", .party = { &pp_0, &pp_0 }, .bag = { &bp_1, &bp_2 }, .backdrop = { 0xCED67B, 0xB5B55A, 0x8C9C29 }, .romRegionMap = true, .partyStyle = &ps_125, .partyBackdrops = pb_126, .partyBackdropCount = 1, .fieldCfg = &patch_36, .boxSwap = &bs_136 },
+     { .sha1 = "f9ebee5d228cb695f18ef2ced41630a09fa9eb05", .file = "Pokemon - Edicion Verde Hoja (Spain)", .title = "Pokémon Edición Verde Hoja", .language = 'S', .gameKind = "FIRERED", .party = { &pp_0, &pp_0 }, .bag = { &bp_17, &bp_18 }, .backdrop = { 0x4AADA5, 0x398C8C, 0x216B63 }, .partyStyle = &ps_49, .partyBackdrops = pb_50, .partyBackdropCount = 1, .fieldCfg = &patch_12, .boxSwap = &bs_59 },
++    { .sha1 = "fc52390b8cb831745620e1f0e02c34ba09406d55", .file = "Pokemon Ghost Grey (v1.0.5)", .title = "Pokémon Ghost Grey", .language = 'E', .gameKind = "FIRERED", .party = { &pp_ghost_grey, &pp_ghost_grey_night }, .bag = { &bp_ghost_grey, &bp_ghost_grey_night }, .backdrop = { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF }, .romRegionMap = true },
+     { .sha1 = "fc663907256f06a3a09e2d6b967bc9af4919f111", .file = "Pokemon - Version Rouge Feu (France)", .title = "Pokémon Version Rouge Feu", .language = 'F', .gameKind = "FIRERED", .party = { &pp_0, &pp_0 }, .bag = { &bp_17, &bp_18 }, .backdrop = { 0x4AADA5, 0x398C8C, 0x216B63 }, .partyStyle = &ps_106, .partyBackdrops = pb_107, .partyBackdropCount = 1, .fieldCfg = &patch_28, .boxSwap = &bs_110 },
+     { .sha1 = "fe1558a3dcb0360ab558969e09b690888b846dd9", .file = "Pokemon - Edicion Esmeralda (Spain)", .title = "Pokémon Edición Esmeralda", .language = 'S', .gameKind = "EMERALD", .party = { &pp_0, &pp_0 }, .bag = { &bp_1, &bp_2 }, .backdrop = { 0xCED67B, 0xB5B55A, 0x8C9C29 }, .romRegionMap = true, .partyStyle = &ps_43, .partyBackdrops = pb_44, .partyBackdropCount = 1, .fieldCfg = &patch_9, .boxSwap = &bs_47 },
+     { .sha1 = "fe346b5b0eb022e3a103f81e7dcefba6f1dc542f", .file = "Pokemon Quetzal (Alpha 9.0) (Spanish)", .title = "Pokémon Quetzal", .language = 'S', .gameKind = "QUETZAL", .party = { &pp_12, &pp_12 }, .bag = { &bp_1, &bp_2 }, .backdrop = { 0xCED67B, 0xB5B55A, 0x8C9C29 }, .regionPages = rp_quetzal, .regionPageCount = 6, .romRegionMap = true, .partyBackdrops = pb_13, .partyBackdropCount = 2, .fieldCfg = &patch_52, .mapsecAt = ma_quetzal, .mapsecAtCount = 469 },
+diff --git i/3ds/core/pd_guide_gen.c w/3ds/core/pd_guide_gen.c
+index cecc711..c9a52b9 100644
+--- i/3ds/core/pd_guide_gen.c
++++ w/3ds/core/pd_guide_gen.c
+@@ -1942,6 +1942,7 @@ const struct pd_area_thing pd_areas_ghost_grey[] = {
+     { 64, PD_AREA_GIFT, 4, 0, 10, 0, "" },
+     { 76, PD_AREA_KEY, 354, 606, 1, 0, "" },
+     { 88, PD_AREA_GIFT, 4, 0, 10, 0, "" },
++    { 88, PD_AREA_KEY, 361, 857, 1, 0, "" },
+     { 89, PD_AREA_GIFT, 314, 664, 1, 0, "" },
+     { 89, PD_AREA_HIDDEN, 181, 1189, 1, 0, "" },
+     { 89, PD_AREA_ITEM, 13, 461, 1, 0, "" },
+@@ -2097,9 +2098,6 @@ const struct pd_area_thing pd_areas_ghost_grey[] = {
+     { 119, PD_AREA_ITEM, 336, 802, 1, 0, "" },
+     { 120, PD_AREA_HIDDEN, 108, 1153, 1, 0, "" },
+     { 121, PD_AREA_ITEM, 227, 0, 1, 0, "" },
+-    { 122, PD_AREA_GIFT, 341, 0, 1, 0, "" },
+-    { 122, PD_AREA_GIFT, 344, 0, 1, 0, "" },
+-    { 122, PD_AREA_GIFT, 345, 0, 1, 0, "" },
+     { 122, PD_AREA_ITEM, 78, 858, 1, 0, "" },
+     { 123, PD_AREA_ITEM, 285, 425, 1, 0, "" },
+     { 124, PD_AREA_HIDDEN, 207, 1153, 1, 0, "" },
+@@ -2174,7 +2172,7 @@ const struct pd_area_thing pd_areas_ghost_grey[] = {
+     { 129, PD_AREA_ITEM, 23, 370, 1, 0, "" },
+     { 129, PD_AREA_ITEM, 299, 795, 1, 0, "" },
+     { 129, PD_AREA_ITEM, 300, 368, 1, 0, "" },
+-    { 129, PD_AREA_ITEM, 302, 420, 1, 0, "" },
++    { 129, PD_AREA_ITEM, 215, 420, 1, 0, "" },
+     { 129, PD_AREA_ITEM, 30, 374, 1, 0, "" },
+     { 129, PD_AREA_ITEM, 310, 423, 1, 0, "" },
+     { 129, PD_AREA_ITEM, 321, 371, 1, 0, "" },
+@@ -2218,6 +2216,7 @@ const struct pd_area_thing pd_areas_ghost_grey[] = {
+     { 133, PD_AREA_ITEM, 63, 485, 1, 0, "" },
+     { 133, PD_AREA_ITEM, 86, 481, 1, 0, "" },
+     { 133, PD_AREA_ITEM, 93, 486, 1, 0, "" },
++    { 133, PD_AREA_ITEM, 200, 903, 1, 0, "" },
+     { 134, PD_AREA_GIFT, 1, 592, 1, 0, "" },
+     { 134, PD_AREA_HIDDEN, 110, 1141, 1, 0, "" },
+     { 134, PD_AREA_HIDDEN, 20, 1025, 1, 0, "" },
+@@ -2462,7 +2461,7 @@ const struct pd_area_thing pd_areas_ghost_grey[] = {
+     { 255, PD_AREA_KEY, 373, 0, 1, 0, "" },
+     { 255, PD_AREA_MON, 5905, 0, 1, 0, "" },
+ };
+-const int pd_areas_ghost_grey_count = 524;
++const int pd_areas_ghost_grey_count = 523;
+ 
+ static const struct pd_guide_entry pd_guide_gs_chronicles_p0_s0[] = {
+     { "Why does NEXT BOSS stop at the eighth gym?", "The Kanto gyms and the League keep their progress in places the guide can't read yet, so it lists the eight Johto gyms only.", NULL, PD_HAVE_NONE, { 0, 0, 0 }, NULL, 0 },
+diff --git i/3ds/core/pd_style.c w/3ds/core/pd_style.c
+index d815531..cdcbc5f 100644
+--- i/3ds/core/pd_style.c
++++ w/3ds/core/pd_style.c
+@@ -39,6 +39,7 @@ static int mix(int a, int b, int k) {
+ }
+ 
+ bool pd_dark;
++bool pd_grey_look;
+ 
+ // The wash and scrim over the game's backdrop right now.
+ static uint32_t backdropWash = 0xFFFFFF;
+@@ -388,8 +389,14 @@ void pd_look_apply(const struct pd_game* g, const struct pd_settings* s) {
+     const struct pd_theme* theme = s ? pd_theme_current(s) : &pd_themes[0];
+     const struct pd_game_entry* e = g ? g->entry : NULL;
+     const struct pd_gb_config* gb = g && g->cfg ? g->cfg->gb : NULL;
+-    pd_gb_look = gb != NULL;
+-    if (gb) {
++    // RG DS port: Ghost Grey is a GBA game drawn as a Game Boy one, so its windows are black, white and grey too.
++    const bool grey = pd_grey_look = e && !strcmp(e->sha1, "fc52390b8cb831745620e1f0e02c34ba09406d55");
++    pd_gb_look = gb != NULL || grey;
++    if (grey) {
++        pd_cur = &pd_gb_looks[PD_GB_LOOK_PURE][dark];
++        pd_gb_ink = pd_cur->label;
++        pd_gb_paper = pd_cur->listFill;
++    } else if (gb) {
+         // Gen 1's windows by cart (the app's isYellow / Red and Blue's Super Game Boy colours / PureRGB's), Gen 2's for the rest.
+         int k = gb->gen == 2 ? PD_GB_LOOK_GEN2 : gb == &pd_gb_red || gb == &pd_gb_blue || gb == &pd_gb_shin ? PD_GB_LOOK_RED :
+             gb == &pd_gb_pure_red ? PD_GB_LOOK_PURE : PD_GB_LOOK_YELLOW;
+@@ -400,7 +407,7 @@ void pd_look_apply(const struct pd_game* g, const struct pd_settings* s) {
+         pd_cur = &theme->look[dark];
+     }
+     pd_style = NULL;
+-    if (styleOn && !gb) {
++    if (styleOn && !pd_gb_look) {
+         style_build(pd_cur, theme->id, dark);
+         pd_cur = &styledLook;
+         pd_style = &styleColors;
+@@ -409,14 +416,14 @@ void pd_look_apply(const struct pd_game* g, const struct pd_settings* s) {
+     pd_bag_cur = e ? e->bag[dark] : pd_bag_default[dark];
+     static const uint32_t FIRERED[3] = { 0x4AADA5, 0x398C8C, 0x216B63 };
+     static const uint32_t PLAIN[3] = { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF };
+-    const uint32_t* base = gb ? PLAIN : e ? e->backdrop : FIRERED;
++    const uint32_t* base = pd_gb_look ? PLAIN : e ? e->backdrop : FIRERED;
+     int scrim = pd_cur->scrim;
+-    if (scrim && gb) scrim = 230; // Gen 1's white goes nearly black
++    if (scrim && pd_gb_look) scrim = 230; // Gen 1's white goes nearly black
+     backdropWash = theme->wash;
+     backdropScrim = scrim;
+     for (int i = 0; i < 3; i++) {
+         uint32_t c = base[i];
+-        if (!(gb)) c = channels(c, theme->wash, multiply, 0);
++        if (!pd_gb_look) c = channels(c, theme->wash, multiply, 0);
+         pd_backdrop_colors[i] = channels(c, NIGHT, mix, scrim);
+     }
+ }
+diff --git i/3ds/core/pd_style.h w/3ds/core/pd_style.h
+index d642e62..5065ee3 100644
+--- i/3ds/core/pd_style.h
++++ w/3ds/core/pd_style.h
+@@ -86,6 +86,8 @@ extern int pd_gb_look;
+ #define pd_dark_look pd_dark
+ #define PD_GB(a, b) (pd_gb_look ? (b) : (a))
+ extern uint32_t pd_gb_ink, pd_gb_paper;
++// RG DS port: Ghost Grey is running, so the whole companion is drawn in greys.
++extern bool pd_grey_look;
+ #define PD_GB_INK pd_gb_ink
+ #define PD_GB_PAPER pd_gb_paper
+ // The backdrop's stripes and band, as pd_backdrop draws them.
+diff --git i/3ds/core/pd_text_gen.c w/3ds/core/pd_text_gen.c
+index 2039885..7fc4362 100644
+--- i/3ds/core/pd_text_gen.c
++++ w/3ds/core/pd_text_gen.c
+@@ -145056,7 +145056,7 @@ static const struct pd_move_info pd_fireRedHackGhostGrey_moves[486] = {
+     [96] = { "Meditate", 14, 0 },
+     [97] = { "Agility", 14, 0 },
+     [98] = { "Speedy Scare", 7, 17 },
+-    [99] = { "LastRespects", 0, 50 },
++    [99] = { "LastRespects", 7, 50 },
+     [100] = { "Teleport", 14, 0 },
+     [101] = { "Night Shade", 7, 1 },
+     [102] = { "Mimic", 0, 0 },
+diff --git i/3ds/core/pd_ui.c w/3ds/core/pd_ui.c
+index a027975..2915f84 100644
+--- i/3ds/core/pd_ui.c
++++ w/3ds/core/pd_ui.c
+@@ -459,6 +459,15 @@ void pd_ui_warm(struct pd_ui* ui, struct pd_canvas* c, const struct pd_game* g)
+     if (!ui->keepBackdrop) pd_party_backdrop(ui->backdropFrame ? ui->backdropFrame : c, g);
+ }
+ 
++// RG DS port: every pixel to its own grey (Ghost Grey is a black and white game).
++static void grey_out(struct pd_canvas* c) {
++    for (int i = 0, n = c->w * c->h; i < n; i++) {
++        const uint32_t p = c->px[i], r = p >> 16 & 0xFF, g = p >> 8 & 0xFF, b = p & 0xFF;
++        if (r == g && g == b) continue;
++        c->px[i] = (p & 0xFF000000u) | ((r * 77 + g * 150 + b * 29) >> 8) * 0x010101u;
++    }
++}
++
+ void pd_ui_draw(struct pd_ui* ui, struct pd_canvas* c, const struct pd_game* g,
+                 const struct pd_snapshot* s, const struct pd_host_info* host) {
+     const bool dexFont = ui->handheldDex && ui->tab == PD_TAB_DEX;
+@@ -590,6 +599,7 @@ void pd_ui_draw(struct pd_ui* ui, struct pd_canvas* c, const struct pd_game* g,
+     }
+     if (ui->keyFocus) focus_ring(ui, c);
+     if (dexFont) pd_font_set(glyphs, glyphCount);
++    if (pd_grey_look) grey_out(c);
+ }
+ 
+ // The list a drag scrolls right now.
+diff --git i/3ds/core/pd_ui_battle.c w/3ds/core/pd_ui_battle.c
+index 2139efe..37cb992 100644
+--- i/3ds/core/pd_ui_battle.c
++++ w/3ds/core/pd_ui_battle.c
+@@ -200,7 +200,7 @@ static void hp_line(struct pd_canvas* c, int x, int y, int w, int hp, int maxHp)
+     int inner = bw - 2, f = maxHp > 0 ? hp * inner / maxHp : 0;
+     if (f == 0 && hp > 0) f = 1;
+     if (f > inner) f = inner;
+-    uint32_t col = maxHp > 0 && hp * 5 <= maxHp ? 0xF85838 : maxHp > 0 && hp * 2 <= maxHp ? 0xF8C030 : 0x58D080;
++    uint32_t col = pd_grey_look ? PD_LABEL : maxHp > 0 && hp * 5 <= maxHp ? 0xF85838 : maxHp > 0 && hp * 2 <= maxHp ? 0xF8C030 : 0x58D080;
+     if (f > 0) pd_round_rect(c, lx + 1, y + 3, f, 4, 1, col);
+ }
+ 
+@@ -675,7 +675,7 @@ static void foe_details(struct pd_canvas* c, const struct battle_data* d, const
+         int inner = barH - 2, f = you->maxHp > 0 ? you->hp * inner / you->maxHp : 0;
+         if (f == 0 && you->hp > 0) f = 1;
+         if (f > inner) f = inner;
+-        uint32_t col = you->maxHp > 0 && you->hp * 5 <= you->maxHp ? 0xF85838 : you->maxHp > 0 && you->hp * 2 <= you->maxHp ? 0xF8C030 : 0x58D080;
++        uint32_t col = pd_grey_look ? PD_LABEL : you->maxHp > 0 && you->hp * 5 <= you->maxHp ? 0xF85838 : you->maxHp > 0 && you->hp * 2 <= you->maxHp ? 0xF8C030 : 0x58D080;
+         if (f > 0) pd_round_rect(c, barX + 1, barY + 1 + inner - f, 6, f, 1, col);
+     }
+     char t[12];
+diff --git i/3ds/core/pd_ui_party.c w/3ds/core/pd_ui_party.c
+index 9e2d6ee..6d2970a 100644
+--- i/3ds/core/pd_ui_party.c
++++ w/3ds/core/pd_ui_party.c
+@@ -61,6 +61,14 @@ static const char* const BALL[20] = {
+     "KKWWWWWWKKKKWWWWWWKK", ".KKWWWWWWWWWWWWWWKK.", ".KKWWWWWWWWWWWWWWKK.", "..KKWWWWWWWWWWWWKK..",
+     "...KKWWWWWWWWWWKK...", "....KKKWWWWWWKKK....", ".....KKKKKKKKKK.....", ".......KKKKKK.......",
+ };
++// RG DS port: Ghost Grey's slots carry a ghost's face, not a Poke Ball (drawn here, after its party menu).
++static const char* const GHOST_FACE[20] = {
++    ".......RRRRRR.......", ".....RRWWWWWWRR.....", "....RWWWWWWWWWWR....", "...RWWWWWWWWWWWWR...",
++    "..RWRRWWWWWWWWRRWR..", ".RWWRRRRWWWWRRRRWWR.", ".RWWWRRRRWWRRRRWWWR.", "RWWWWWRRRWWRRRWWWWWR",
++    "RWRWWWWWWWWWWWWWWRWR", "RWRRWWWWWWWWWWWWRRWR", "RWRRRWWRRWWRRWWRRRWR", "RWWRRRRRRRRRRRRRRWWR",
++    "RWWWRRRRRRRRRRRRWWWR", ".RWWWRRRRRRRRRRWWWR.", ".RWWWWRRWRRWRRWWWWR.", "..RWWWWWWWWWWWWWWR..",
++    "...RWWWWWWWWWWWWR...", "....RWWWWWWWWWWR....", ".....RRWWWWWWRR.....", ".......RRRRRR.......",
++};
+ // The "HP" label's letters (HpLetters): the top 3 rows in HP_LETTER, the rest in HP_LETTER_SHADE.
+ static const char* const HP_LETTERS[5] = { "1001.1110", "1001.1001", "1111.1110", "1001.1000", "1001.1000" };
+ // PixelIcons.male / female.
+@@ -809,7 +817,7 @@ static void party_slot(struct pd_ui* ui, struct pd_canvas* c, const struct pd_ga
+     uint32_t text=p?p->text:SLOT_TEXT, shadow=p?p->shadow:SLOT_TEXT_SHADOW;
+ 
+     // The Poke Ball, then the icon over it, resting 4 px up.
+-    if(!p || !p->hideBall)char_bitmap(c, BALL, 20, x + geo.fx - 6 * u, y + geo.fy - 4 * u, u, "KRHW", p ? p->ball : PP->ball);
++    if(!p || !p->hideBall)char_bitmap(c, pd_grey_look ? GHOST_FACE : BALL, 20, x + geo.fx - 6 * u, y + geo.fy - 4 * u, u, "KRHW", p ? p->ball : PP->ball);
+     party_icon(ui, c, g, m, x + geo.fx - 8 * u, y + geo.fy - 4 * u, u, false);
+     if (m->heldItem) held_mark(c, x + geo.fx + 13 * u, y + geo.fy + 15 * u);
+ 
+@@ -861,8 +869,9 @@ static void summary_bar(struct pd_canvas* c, int x, int y, int w, const char* la
+     int textW = pd_text_width(text);
+     pd_text(c, x + w - textW, y, text, PD_LABEL, PD_LABEL_SHADOW);
+     int bx = x + labelW, bw = w - labelW - textW - 4;
++    if (pd_grey_look) color = PD_LABEL;
+     pd_round_rect(c, bx, y + 6, bw, 6, 2, 0x525252);
+-    pd_fill(c, bx + 1, y + 7, bw - 2, 4, 0xB0B0B0);
++    pd_fill(c, bx + 1, y + 7, bw - 2, 4, pd_grey_look ? PD_LIST_FILL : 0xB0B0B0);
+     int fill = max > 0 ? (bw - 2) * value / max : 0;
+     if (fill < 1 && value > 0) fill = 1;
+     if (fill > 0) pd_fill(c, bx + 1, y + 7, fill, 4, color);
+diff --git i/3ds/core/pd_ui_widgets.c w/3ds/core/pd_ui_widgets.c
+index 0c34ca4..ac16e05 100644
+--- i/3ds/core/pd_ui_widgets.c
++++ w/3ds/core/pd_ui_widgets.c
+@@ -117,7 +117,15 @@ static bool same_name(const char* a, const char* b) {
+     return *a == *b;
+ }
+ 
++static uint32_t type_color(int type);
+ uint32_t ui_type_color(int type) {
++    uint32_t t = type_color(type);
++    if (!pd_grey_look) return t;
++    // Greys dark enough for the badge's white letters: 0x38 to 0x78 by the colour's own brightness.
++    uint32_t l = ((t >> 16 & 0xFF) * 77 + (t >> 8 & 0xFF) * 150 + (t & 0xFF) * 29) >> 8;
++    return (0x38 + l / 4) * 0x010101u;
++}
++static uint32_t type_color(int type) {
+     static const struct { const char* name; uint32_t color; } BY_NAME[] = {
+         {"Normal", 0xA8A878}, {"Fighting", 0xC03028}, {"Flying", 0xA890F0}, {"Poison", 0xA040A0}, {"Ground", 0xE0C068},
+         {"Rock", 0xB8A038}, {"Bug", 0xA8B820}, {"Ghost", 0x705898}, {"Steel", 0xB8B8D0}, {"???", 0x68A090},
+@@ -208,6 +216,8 @@ void ui_button(struct pd_ui* ui, struct pd_canvas* c, int x, int y, int w, int h
+ 
+ // GetHPBarLevel's thresholds on the bar's own pixel width.
+ static const struct hp_colors* hp_colors_for(int hp, int maxHp, int barW) {
++    static const struct hp_colors INK = { 0x000000, 0x000000 };
++    if (pd_grey_look) return &INK; // the game's own bar: black on white
+     if (hp >= maxHp) return &HP_GREEN;
+     int f = maxHp > 0 ? hp * barW / maxHp : 0;
+     if (f == 0 && hp > 0) f = 1;
+@@ -223,7 +233,7 @@ void ui_hp_bar(struct pd_canvas* c, int x, int y, int barW, int hp, int maxHp) {
+     pd_bitmap(c, x + 2, y + 1, HP_TAG, 5, HP_LABEL);
+     int bx = x + 15, by = y + 1;
+     pd_fill(c, bx, by, barW + 2, 5, 0xFFFFFF);
+-    pd_fill(c, bx + 1, by + 1, barW, 3, HP_EMPTY);
++    pd_fill(c, bx + 1, by + 1, barW, 3, pd_grey_look ? 0xFFFFFF : HP_EMPTY);
+     int f = maxHp > 0 ? hp * barW / maxHp : 0;
+     if (f == 0 && hp > 0) f = 1;
+     if (f > barW) f = barW;
