@@ -1,6 +1,6 @@
 # Installing the upstream-sync build on the RG DS Plus
 
-Built from branch `upstream-sync-2026-12` (port `12eef79`, upstream PokeDaisy `v1.7.1-beta.3`),
+Built from branch `upstream-sync-2026-12` (upstream PokeDaisy `v1.7.2`),
 aarch64, Debian 12 cross compiler, linked against the device's own SDL 2.32.10.
 
 | File here | Goes to on the handheld | Notes |
@@ -9,8 +9,8 @@ aarch64, Debian 12 cross compiler, linked against the device's own SDL 2.32.10.
 | `pokedaisy-legacy` | `/data/home/pokedaisy-unbound/pokedaisy-legacy` | Optional: the old port host (PRs #2, #3, #4 merged), as a fallback. |
 | `NOTICE`, `NOTICE.upstream`, `LICENSE` | `/data/home/pokedaisy-unbound/` | Replace `NOTICE` and `LICENSE`; `NOTICE.upstream` is new. |
 
-Unchanged: `run-gba`, `supported.sha1` (all six ROMs on the device are already listed), `saves/`,
-`/data/banana/systems.conf`.
+Unchanged: `run-gba`, `saves/`, `/data/banana/systems.conf`. `run-gba` opens PokeDaisy only for a ROM whose SHA-1 is in
+`supported.sha1`: for Ghost Grey 1.0.5, add `fc52390b8cb831745620e1f0e02c34ba09406d55` to it.
 
 ## Already running the first upstream-sync build (`bc33e889…`)?
 
@@ -69,7 +69,9 @@ The log is `$D/pokedaisy.log` (stdout) and `$D/pokedaisy-1.7.log`.
 - Bottom screen: upstream 1.7's companion (PARTY, DEX, MAP, BAG, CARD, BOXES, NUZLOCKE, guides).
 - RecordKeepers: tapping a move on the companion plays it (PR #4's addresses); no bag or party picks from the
   companion in its battles.
-- Azul Agua: party, bag, map, Pokédex (pages and seen / caught counts) and battle menus (PR #3's addresses).
+- Azul Agua: party, bag, map, Pokédex (pages and seen / caught counts) and battle menus (PR #3's addresses, with the game's own cursors).
+- Ghost Grey 1.0.5: party, bag, map, Pokédex, guide and battle, in the game's grey Game Boy look. This port only: upstream
+  PokeDaisy dropped the game at its developer's request.
 
 ## Use the old host instead
 

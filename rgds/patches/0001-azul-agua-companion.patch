@@ -18,7 +18,7 @@ diff --git i/3ds/core/pd_game.c w/3ds/core/pd_game.c
 index 915b09e9b..173529c45 100644
 --- i/3ds/core/pd_game.c
 +++ w/3ds/core/pd_game.c
-@@ -482,6 +482,69 @@ static const struct retail_dump RETAIL_DUMPS[] = {
+@@ -482,6 +482,72 @@ static const struct retail_dump RETAIL_DUMPS[] = {
  
  // The hacks (and other versions) the companion reads, by SHA-1: Poller.detect's *_SHA1 cases, one per config the
  // 3DS / Linux target generates (gamedata/targets/3ds.toml).
@@ -78,6 +78,9 @@ index 915b09e9b..173529c45 100644
 +    c->completeWhenChoseItem = 0x080410D0;
 +    c->waitForMonSelection = 0x08040FF8;
 +    c->handleInputChooseTarget = 0;
++    // Its own cursors, not rev 0's (other data there): a written cell + A used that move, run headless.
++    c->actionCursor = 0x0202182C;
++    c->moveCursor = 0x02021830;
 +    c->partyMenu = 0;
 +    c->pokemonStoragePtr = 0;
 +    c->pcStorage = NULL;
@@ -88,7 +91,7 @@ index 915b09e9b..173529c45 100644
  struct known_rom {
      const char* sha1;
      const struct pd_config* cfg;
-@@ -630,6 +693,8 @@ static const struct known_rom KNOWN_ROMS[] = {
+@@ -630,6 +696,8 @@ static const struct known_rom KNOWN_ROMS[] = {
       PD_GUIDE_NONE},
      {"2b0b608666cc2d553ce08d88fa76dce1fa577e51", &PD_CONFIG_CERULEUM, PD_GAME_EMERALD, "Pokémon Ceruleum", PD_GUIDE_NONE},
      {"1e27af00f8969375428a4393faccc87eebb93dca", &PD_CONFIG_CERULEUM_ALT, PD_GAME_EMERALD, "Pokémon Ceruleum", PD_GUIDE_NONE},
@@ -97,7 +100,7 @@ index 915b09e9b..173529c45 100644
      {"8df1c9720842c668448d5ad880e9c48bb29d7200", &PD_CONFIG_RECORDKEEPERS, PD_GAME_EMERALD, "Pokémon RecordKeepers", PD_GUIDE_NONE},
      {"4234507f92101a322aa5c0518a6aa1f1fe807832", &PD_CONFIG_OOPS_ALL_EEVEES, PD_GAME_FIRERED, "Pokémon Oops All Eevees!",
       PD_GUIDE_NONE},
-@@ -754,6 +819,7 @@ static void identify(struct pd_game* g) {
+@@ -754,6 +822,7 @@ static void identify(struct pd_game* g) {
          }
          return;
      }
